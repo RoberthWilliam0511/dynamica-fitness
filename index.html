@@ -632,7 +632,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
   *,*::before,*::after{animation:none!important;transition:none!important}
   #bgfx span{transform:translateX(var(--x,40vw))}
 }
-.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.raid{margin:6px 0}.raid span{display:flex;justify-content:space-between;font-size:.8rem;color:var(--s-t2);margin-bottom:3px}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
+.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.raid{margin:6px 0}.raid span{display:flex;justify-content:space-between;font-size:.8rem;color:var(--s-t2);margin-bottom:3px}.duo-f{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid rgba(var(--s-r1),.3);margin-bottom:4px;background:var(--s-k5)}div.duo-f{display:grid;place-items:center;text-align:center;font-size:.7rem;color:var(--s-t3);padding:8px}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -3315,7 +3315,7 @@ function duoResumo(){
 }
 async function duoPublicar(){
   if (!(await duoPrep()) || !(await syncPrep())) return false;
-  DUO.eu = duoResumo();
+  DUO.eu = duoResumo(); DUO.eu.foto = await duoFoto();
   const r = await fetch(`${srvUrl()}/duo/${DUO.id}/${PERFIL || 'p'}`, {method:'PUT', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({blob:await duoCifra(DUO.eu)})}).catch(() => null);
   if (r && r.status === 409) throw new Error('cheia');
   return !!(r && r.ok);
@@ -3385,10 +3385,23 @@ function raidHTML(){
     <p class="sys-m">${R.ok ? '✓ Raid concluída! +60 XP para cada um.' : `Somem os dois até domingo (${fim} dia${fim > 1 ? 's' : ''}) para ganhar +60 XP cada.`}</p>`;
 }
 function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
+/* MURAL: só envia a foto se a pessoa ligar "Compartilhar minha foto". Vai a mais recente (de frente, se houver), em miniatura. */
+async function duoFoto(){
+  if (!LS.get('bb_duo_foto_on', false)) return null;
+  if (!FOTOS) await fotosLoad();
+  const fs = (FOTOS || []).slice().sort((a, b) => b.ts - a.ts); if (!fs.length) return null;
+  const dia = dayKey(fs[0].ts), f = fs.find(x => dayKey(x.ts) === dia && x.pose === 'frente') || fs[0];
+  const c = LS.get('bb_duo_foto', null); if (c && c.id === f.id) return c;
+  try { const blob = await (await fetch(f.data)).blob(); const o = {id:f.id, ts:f.ts, pose:f.pose, data:await compressImg(blob, 360, .7)}; LS.set('bb_duo_foto', o); return o; }
+  catch(e){ return null; }
+}
 function duoCardHTML(p, eu){
   if (!p) return `<div class="duo-c vazio"><b>Aguardando</b><small>quando o seu par entrar com o código, aparece aqui</small></div>`;
   const hoje = p.dia === dayKey(Date.now()), ms = hoje ? p.missoes || [] : [], ok = ms.filter(m => m.ok).length;
-  return `<div class="duo-c${eu ? ' eu' : ''}"><small class="sys-h">${eu ? 'VOCÊ' : 'DUPLA'}</small><b>${esc(p.nome)}</b>
+  const ft = eu ? (LS.get('bb_duo_foto_on', false) ? LS.get('bb_duo_foto', null) : null) : p.foto;
+  const fimg = ft && /^data:image\/jpeg;base64,/.test(ft.data || '') ? `<img class="duo-f" src="${ft.data}" alt="Foto de ${esc(p.nome)}"><small>Foto de ${new Date(ft.ts).toLocaleDateString('pt-BR')}</small>`
+    : `<div class="duo-f vazio">${eu ? 'Ligue "Compartilhar minha foto" na engrenagem → Dupla' : 'Sem foto compartilhada'}</div>`;
+  return `<div class="duo-c${eu ? ' eu' : ''}">${fimg}<small class="sys-h">${eu ? 'VOCÊ' : 'DUPLA'}</small><b>${esc(p.nome)}</b>
     <span>Nível ${p.level} · Rank ${esc(p.rank)}</span>
     <span>${hoje && p.treino ? '✓ Treinou: ' + esc(p.treino) : 'Treino de hoje: pendente'}</span>
     <span>Missões: ${ok}/${ms.length || '–'}</span>
@@ -3407,6 +3420,8 @@ function duoHTML(){
   return `<div class="card"><b>Dupla (modo casal)</b>
     ${!SYNC.cfg() ? '<span class="note">Ative primeiro a sincronização na nuvem acima.</span>' : c ? `<span class="note">Ligado à dupla. O código abaixo é o mesmo nos dois celulares.</span>
       <div class="confirm"><b class="mono">${esc(c.codigo)}</b></div>
+      <button class="btn sm${LS.get('bb_duo_foto_on', false) ? ' primary' : ''}" data-act="duoFotoTog">Compartilhar minha foto no mural: ${LS.get('bb_duo_foto_on', false) ? 'LIGADO' : 'desligado'}</button>
+      <span class="note">Vai só a sua foto de progresso mais recente, em tamanho pequeno.</span>
       <div class="grid2"><button class="btn sm" data-act="duoAtualizar">Atualizar agora</button><button class="btn sm ghost" data-act="duoSair">Sair da dupla</button></div>`
     : `<span class="note">Liga o seu perfil ao do seu par: cada um vê o nível, as missões e o treino do dia do outro. Dieta, medidas e conversas com o mentor continuam privadas.</span>
       <button class="btn sm primary" data-act="duoNovo">Criar código da dupla</button>
@@ -3843,6 +3858,8 @@ const ACTS = {
     try { await duoPublicar(); } catch(e){ LS.del('bb_duo'); toast('Essa dupla já tem dois membros.'); return; }
     openSettings(); toast('Dupla ligada com ' + DUO.par.nome + '!'); },
   duoAtualizar: async () => { await duoAtualizar(); toast(DUO.par ? 'Dupla atualizada.' : 'Seu par ainda não entrou.'); },
+  duoFotoTog: async () => { const on = !LS.get('bb_duo_foto_on', false); LS.set('bb_duo_foto_on', on); if (!on) LS.del('bb_duo_foto');
+    openSettings(); await duoAtualizar(); toast(on ? 'Sua foto mais recente agora aparece no mural da dupla.' : 'Sua foto saiu do mural.'); },
   duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
   syncVer: () => { const c = SYNC.cfg(), el = $('#sync-chave'); if (c && el) el.innerHTML = `<div class="confirm"><b class="mono">${esc(c.chave)}</b><span class="note">Anote e guarde. Sem ela não dá para recuperar seus dados em outro celular, e ninguém (nem eu) consegue recuperá-la.</span></div>`; },
   syncDesliga: () => { LS.del('bb_sync'); SYNC.id = SYNC.key = null; if (Store.ai && Store.ai.servidor){ Store.ai = null; Store.aiImages = false; } toast('Sincronização desligada neste aparelho. Seus dados continuam aqui.'); openSettings(); },
