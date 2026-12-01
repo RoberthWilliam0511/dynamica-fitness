@@ -3325,7 +3325,7 @@ async function duoBuscar(){
   const r = await fetch(`${srvUrl()}/duo/${DUO.id}`, {cache:'no-store'}).catch(() => null);
   if (!r || !r.ok) return null;
   const tudo = await r.json().catch(() => ({}));
-  for (const [slot, v] of Object.entries(tudo)) if (slot !== PERFIL){ try { DUO.par = await duoDecifra(v.blob); LS.set('bb_duo_par', DUO.par); } catch(e){} }
+  for (const [slot, v] of Object.entries(tudo)) if (slot !== PERFIL){ try { DUO.parSlot = slot; LS.set('bb_duo_parslot', slot); DUO.par = await duoDecifra(v.blob); LS.set('bb_duo_par', DUO.par); } catch(e){} }
   const p = DUO.par;
   const inc = p && p.incentivo;
   if (inc && inc.id && inc.id !== LS.get('bb_duo_inc_visto', null) && Date.now() - inc.em < 2*DIA_MS){
@@ -3345,7 +3345,8 @@ async function duoBuscar(){
   }
   return DUO.par;
 }
-async function duoAtualizar(){ if (!DUO.cfg()) return; try { await duoPublicar(); } catch(e){} await duoBuscar(); const el = $('#duo-home'); if (el) el.outerHTML = duoHomeHTML(); }
+async function duoAtualizar(){ if (!DUO.cfg()) return;
+  if (LS.get('bb_duo_push', false) && pushOk() && Notification.permission === 'granted' && Date.now() - LS.get('bb_duo_push_em', 0) > DIA_MS) duoPushInscrever(false).catch(() => {}); try { await duoPublicar(); } catch(e){} await duoBuscar(); const el = $('#duo-home'); if (el) el.outerHTML = duoHomeHTML(); }
 /* Sinergia: missões que os dois concluíram no mesmo dia (+1 XP cada) e treino dos dois (+10 XP).
    Dia "em dupla" = os dois treinaram ou fecharam 3+ missões iguais; dias seguidos formam o Duo Streak (+1 XP por dia de streak, até +7). */
 function duoDias(){
@@ -3392,6 +3393,30 @@ function raidHTML(){
 }
 setInterval(() => { if (DUO.cfg() && document.visibilityState === 'visible') duoAtualizar(); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DUO.cfg()) duoAtualizar(); });
+/* NOTIFICAÇÕES NO CELULAR (Web Push): funcionam com o app fechado. No iPhone só depois de "Adicionar à Tela de Início". */
+const VAPID_PUB = 'BHxbXokGZ6q5HdTXcdfiyILrwndZuDITJp_AyrI6KIkT9wSUcWze9MjvPgYnnJ23Hnz-_Hk9rM5Hp-p8mfX_n00';
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function duoPushCfg(remover){
+  const c = await caches.open('dyn-cfg'), r = await c.match('./duo-cfg'); let l = r ? await r.json() : [];
+  l = l.filter(x => x.slot !== PERFIL);
+  if (!remover && DUO.cfg() && (await duoPrep())) l.push({srv:srvUrl(), did:DUO.id, slot:PERFIL, codigo:DUO.cfg().codigo});
+  await c.put('./duo-cfg', new Response(JSON.stringify(l), {headers:{'Content-Type':'application/json'}}));
+}
+async function duoPushInscrever(pedir){
+  if (!pushOk() || !(await duoPrep()) || !(await syncPrep())) return false;
+  if (Notification.permission !== 'granted'){ if (!pedir || (await Notification.requestPermission()) !== 'granted') return false; }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:unb64(VAPID_PUB.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - VAPID_PUB.length % 4) % 4))});
+  const r = await fetch(`${srvUrl()}/duo/${DUO.id}/sub/${PERFIL}`, {method:'PUT', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({endpoint:sub.endpoint})}).catch(() => null);
+  if (!r || !r.ok) return false;
+  await duoPushCfg(); LS.set('bb_duo_push_em', Date.now()); return true;
+}
+async function duoNotificar(txt){
+  const slot = DUO.parSlot || LS.get('bb_duo_parslot', null); if (!slot || !(await duoPrep()) || !(await syncPrep())) return false;
+  const de = (S.perfil && S.perfil.nome) || 'Sua dupla';
+  const r = await fetch(`${srvUrl()}/duo/${DUO.id}/notify/${slot}`, {method:'POST', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({blob:await duoCifra({de, txt})})}).catch(() => null);
+  const j = r && r.ok ? await r.json().catch(() => ({})) : {}; return !!j.push;
+}
 function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
 /* MURAL: só envia a foto se a pessoa ligar "Compartilhar minha foto". Vai a mais recente (de frente, se houver), em miniatura. */
 async function duoFoto(){
@@ -3443,6 +3468,8 @@ function duoHTML(){
   return `<div class="card"><b>Dupla (modo casal)</b>
     ${!SYNC.cfg() ? '<span class="note">Ative primeiro a sincronização na nuvem acima.</span>' : c ? `<span class="note">Ligado à dupla. O código abaixo é o mesmo nos dois celulares.</span>
       <div class="confirm"><b class="mono">${esc(c.codigo)}</b></div>
+      <button class="btn sm${LS.get('bb_duo_push', false) ? ' primary' : ''}" data-act="duoPushTog">🔔 Notificações no celular: ${LS.get('bb_duo_push', false) ? 'LIGADAS' : 'desligadas'}</button>
+      <span class="note">Avisa no celular, mesmo com o app fechado, quando o seu par te mandar um incentivo.${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? ' No iPhone: primeiro toque em Compartilhar → "Adicionar à Tela de Início" e abra o app por esse ícone.' : ''}</span>
       <button class="btn sm${LS.get('bb_duo_foto_on', false) ? ' primary' : ''}" data-act="duoFotoTog">Compartilhar minha foto no mural: ${LS.get('bb_duo_foto_on', false) ? 'LIGADO' : 'desligado'}</button>
       <span class="note">Vai só a sua foto de progresso mais recente, em tamanho pequeno.</span>
       <div class="grid2"><button class="btn sm" data-act="duoAtualizar">Atualizar agora</button><button class="btn sm ghost" data-act="duoSair">Sair da dupla</button></div>`
@@ -3885,11 +3912,18 @@ const ACTS = {
     if (!txt){ toast('Escreva uma mensagem.'); return; }
     LS.set('bb_duo_inc', {id:'in' + uid(), txt, em:Date.now()});
     let ok = false; try { ok = await duoPublicar(); } catch(e){}
+    const pu = ok ? await duoNotificar(txt).catch(() => false) : false;
     const h = $('#duo-home'); if (h) h.outerHTML = duoHomeHTML();
-    toast(ok ? 'Incentivo enviado! 📣' : 'Sem conexão agora; vai junto na próxima sincronização.'); },
+    toast(ok ? (pu ? 'Incentivo enviado! Chegou no celular do seu par. 📣' : 'Incentivo enviado! Seu par vê ao abrir o app (as notificações dele ainda estão desligadas). 📣') : 'Sem conexão agora; vai junto na próxima sincronização.'); },
+  duoPushTog: async () => {
+    if (LS.get('bb_duo_push', false)){ LS.set('bb_duo_push', false); await duoPushCfg(true).catch(() => {}); openSettings(); toast('Notificações desligadas neste celular.'); return; }
+    if (!pushOk()){ toast(/iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, adicione o app à Tela de Início e abra por lá.' : 'Este navegador não aceita notificações.'); return; }
+    const ok = await duoPushInscrever(true).catch(() => false);
+    if (!ok){ toast(Notification.permission === 'denied' ? 'Notificações bloqueadas. Libere nas configurações do navegador para este site.' : 'Não consegui ativar agora. Tente de novo.'); return; }
+    LS.set('bb_duo_push', true); openSettings(); toast('Pronto! Você vai receber os incentivos no celular. 🔔'); },
   duoFotoTog: async () => { const on = !LS.get('bb_duo_foto_on', false); LS.set('bb_duo_foto_on', on); if (!on) LS.del('bb_duo_foto');
     openSettings(); await duoAtualizar(); toast(on ? 'Sua foto mais recente agora aparece no mural da dupla.' : 'Sua foto saiu do mural.'); },
-  duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
+  duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; duoPushCfg(true).catch(() => {}); LS.del('bb_duo_push'); LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
   syncVer: () => { const c = SYNC.cfg(), el = $('#sync-chave'); if (c && el) el.innerHTML = `<div class="confirm"><b class="mono">${esc(c.chave)}</b><span class="note">Anote e guarde. Sem ela não dá para recuperar seus dados em outro celular, e ninguém (nem eu) consegue recuperá-la.</span></div>`; },
   syncDesliga: () => { LS.del('bb_sync'); SYNC.id = SYNC.key = null; if (Store.ai && Store.ai.servidor){ Store.ai = null; Store.aiImages = false; } toast('Sincronização desligada neste aparelho. Seus dados continuam aqui.'); openSettings(); },
   vozPreset: t => { S.sys.vozPreset = t.dataset.k; Store.persistLocal(); mentorRender(); testarVoz(); },

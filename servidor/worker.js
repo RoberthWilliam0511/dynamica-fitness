@@ -11,6 +11,17 @@ const CORS = {
 };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {status, headers: {...CORS, 'Content-Type': 'application/json'}});
 const ID_OK = /^[a-f0-9]{64}$/;
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/* Web Push "vazio" assinado com VAPID (ES256): o aviso acorda o celular e o app busca o texto cifrado */
+async function webPush(endpoint, jwkTxt) {
+  const jwk = JSON.parse(jwkTxt);
+  const key = await crypto.subtle.importKey('jwk', jwk, {name: 'ECDSA', namedCurve: 'P-256'}, false, ['sign']);
+  const enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = enc({typ: 'JWT', alg: 'ES256'}) + '.' + enc({aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://roberthwilliam0511.github.io/dynamica-fitness/'});
+  const sig = await crypto.subtle.sign({name: 'ECDSA', hash: 'SHA-256'}, key, new TextEncoder().encode(unsigned));
+  const pub = b64u(Uint8Array.from([4, ...Uint8Array.from(atob(jwk.x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - jwk.x.length % 4) % 4)), c => c.charCodeAt(0)), ...Uint8Array.from(atob(jwk.y.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - jwk.y.length % 4) % 4)), c => c.charCodeAt(0))]));
+  return fetch(endpoint, {method: 'POST', headers: {'Authorization': `vapid t=${unsigned}.${b64u(sig)}, k=${pub}`, 'TTL': '86400', 'Urgency': 'high', 'Content-Length': '0'}});
+}
 
 export default {
   async fetch(req, env) {
@@ -32,6 +43,37 @@ export default {
         if (typeof b.blob !== 'string' || typeof b.salvoEm !== 'number') return json({erro: 'Formato inválido'}, 400);
         await env.DADOS.put('perfil:' + id, JSON.stringify({salvoEm: b.salvoEm, blob: b.blob}));
         return json({ok: true, salvoEm: b.salvoEm});
+      }
+      return json({erro: 'Método não permitido'}, 405);
+    }
+
+    // ---------- dupla: notificações no celular (Web Push sem conteúdo; o celular busca a mensagem cifrada) ----------
+    const n = url.pathname.match(/^\/duo\/([a-f0-9]{64})\/(sub|msg|notify)\/([a-z0-9]{1,16})$/);
+    if (n) {
+      const [, did, acao, slot] = n;
+      if (acao === 'msg' && req.method === 'GET') {
+        const v = await env.DADOS.get(`duomsg:${did}:${slot}`);
+        return new Response(v || '{}', {headers: {...CORS, 'Content-Type': 'application/json'}});
+      }
+      const id = req.headers.get('X-Sync-Id') || '';
+      if (!ID_OK.test(id) || !(await env.DADOS.get('perfil:' + id))) return json({erro: 'Ative a sincronização no app.'}, 401);
+      if (acao === 'sub' && req.method === 'PUT') {
+        let b; try { b = await req.json(); } catch (e) { return json({erro: 'JSON inválido'}, 400); }
+        if (!b || typeof b.endpoint !== 'string' || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000) return json({erro: 'Inscrição inválida'}, 400);
+        await env.DADOS.put(`duosub:${did}:${slot}`, b.endpoint, {expirationTtl: 60 * 86400});
+        return json({ok: true});
+      }
+      if (acao === 'notify' && req.method === 'POST') {
+        const txt = await req.text();
+        if (txt.length > 4000) return json({erro: 'Mensagem grande demais'}, 413);
+        let b; try { b = JSON.parse(txt); } catch (e) { return json({erro: 'JSON inválido'}, 400); }
+        if (typeof b.blob !== 'string') return json({erro: 'Formato inválido'}, 400);
+        await env.DADOS.put(`duomsg:${did}:${slot}`, JSON.stringify({em: Date.now(), blob: b.blob}), {expirationTtl: 7 * 86400});
+        const ep = await env.DADOS.get(`duosub:${did}:${slot}`);
+        if (!ep) return json({ok: true, push: false});
+        const r = await webPush(ep, env.VAPID_JWK).catch(() => null);
+        if (r && (r.status === 404 || r.status === 410)) await env.DADOS.delete(`duosub:${did}:${slot}`);
+        return json({ok: true, push: !!(r && r.ok)});
       }
       return json({erro: 'Método não permitido'}, 405);
     }
