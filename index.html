@@ -632,6 +632,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
   *,*::before,*::after{animation:none!important;transition:none!important}
   #bgfx span{transform:translateX(var(--x,40vw))}
 }
+.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1086,7 +1087,7 @@ const Store = {
     const ai = await use('sample');
     if (ai){ this.ai = ai; try{ const lim = await ai.limits(); this.aiImages = !!(lim && lim.images); this.aiTypes = (lim && lim.images && lim.images.mediaTypes) || []; }catch(e){} }
     else await iaServidorLigar();
-    if (PERFIL && SYNC.cfg()) syncAgora(true);
+    if (PERFIL && SYNC.cfg()) syncAgora(true).then(() => duoAtualizar());
     refresh();
   },
   loadLocal(){
@@ -2535,6 +2536,7 @@ function vSistema(){
     ${abertas.map(f => `<div class="led"><span>${ddmm(f.ts)}</span><span><b>${esc(DIAS[new Date(f.ts).getDay()])}</b><small>Treino programado não feito</small></span>${ju < 3 ? `<button class="btn sm" data-act="sysJust" data-k="${esc(f.k)}">Justificar</button>` : '<em>sem saldo</em>'}</div>`).join('')}
     <p class="sys-m">${Math.max(0, 3 - ju)} justificativa(s) disponível(is) nos últimos 30 dias.</p></section>` : ''}
   <div class="grid2"><button class="btn" data-act="nav" data-v="fotos">${IC.camera}Evolução física</button><button class="btn" data-act="nav" data-v="inventario">${IC.grid}Inventário</button></div>
+  ${duoHomeHTML()}
   ${relatorioHTML()}
   ${provaHTML(c)}
   ${titulosHTML()}
@@ -3277,7 +3279,7 @@ async function syncAgora(silencioso){
     return true;
   } catch(e){ syncStatus('Sem conexão com a nuvem. Tento de novo depois.'); if (!silencioso) toast('Não consegui sincronizar agora.'); return false; }
 }
-function syncAgendar(){ if (!SYNC.cfg()) return; clearTimeout(SYNC.push); SYNC.push = setTimeout(() => syncAgora(true), 4000); }
+function syncAgendar(){ duoAgendar(); if (!SYNC.cfg()) return; clearTimeout(SYNC.push); SYNC.push = setTimeout(() => syncAgora(true), 4000); }
 function syncHTML(){
   const c = SYNC.cfg();
   return `<div class="card"><b>Sincronização na nuvem</b>
@@ -3288,6 +3290,66 @@ function syncHTML(){
       <button class="btn sm primary" data-act="syncNova">Ativar e gerar minha chave</button>
       <div class="row" style="flex-wrap:nowrap"><input class="input" id="sync-in" placeholder="Já tenho uma chave: XXXXX-XXXXX-…" autocapitalize="characters" style="flex:1;min-width:0"><button class="btn sm" data-act="syncEntrar">Entrar</button></div>`}
     <details><summary class="note">Servidor</summary><input class="input" id="srv-url" data-in="srvUrl" inputmode="url" value="${esc(srvUrl())}" placeholder="https://….workers.dev"></details></div>`;
+}
+/* DUPLA: os dois perfis ligados por um código. Cada um publica só um RESUMO (nível, missões, treino do dia)
+   num espaço compartilhado e criptografado com o código; o resto dos dados continua privado. */
+const DUO = {id:null, key:null, par:null, eu:null, push:null, cfg(){ return LS.get('bb_duo', null); }};
+async function duoPrep(){
+  const c = DUO.cfg(); if (!c || !c.codigo){ DUO.id = DUO.key = null; return false; }
+  const enc = new TextEncoder(), ch = c.codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  DUO.id = hex(await crypto.subtle.digest('SHA-256', enc.encode('dyn-duo-id:' + ch)));
+  DUO.key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('dyn-duo-key:' + ch)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  return true;
+}
+async function duoCifra(obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, DUO.key, new TextEncoder().encode(JSON.stringify(obj)))); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out); }
+async function duoDecifra(t){ const u = unb64(t); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, DUO.key, u.slice(12)))); }
+function duoResumo(){
+  const c = sysCalc(), k = dayKey(Date.now()), ms = missoesDia(k);
+  const tr = S.sessoes.filter(s => dayKey(s.ts) === k);
+  return {nome:(S.perfil && S.perfil.nome) || (PERFIL === 'p0611' ? 'Parceira' : 'Parceiro'), level:c.level, rank:c.rank, streak:c.streak, dia:k,
+    missoes:ms.map(m => ({id:m.id, nome:m.nome, ok:!!m.ok})), treino:tr.length ? tr[tr.length - 1].fichaNome : null, em:Date.now()};
+}
+async function duoPublicar(){
+  if (!(await duoPrep()) || !(await syncPrep())) return false;
+  DUO.eu = duoResumo();
+  const r = await fetch(`${srvUrl()}/duo/${DUO.id}/${PERFIL || 'p'}`, {method:'PUT', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({blob:await duoCifra(DUO.eu)})}).catch(() => null);
+  if (r && r.status === 409) throw new Error('cheia');
+  return !!(r && r.ok);
+}
+async function duoBuscar(){
+  if (!(await duoPrep())) return null;
+  const r = await fetch(`${srvUrl()}/duo/${DUO.id}`, {cache:'no-store'}).catch(() => null);
+  if (!r || !r.ok) return null;
+  const tudo = await r.json().catch(() => ({}));
+  for (const [slot, v] of Object.entries(tudo)) if (slot !== PERFIL){ try { DUO.par = await duoDecifra(v.blob); LS.set('bb_duo_par', DUO.par); } catch(e){} }
+  return DUO.par;
+}
+async function duoAtualizar(){ if (!DUO.cfg()) return; try { await duoPublicar(); } catch(e){} await duoBuscar(); const el = $('#duo-home'); if (el) el.outerHTML = duoHomeHTML(); }
+function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
+function duoCardHTML(p, eu){
+  if (!p) return `<div class="duo-c vazio"><b>Aguardando</b><small>quando o seu par entrar com o código, aparece aqui</small></div>`;
+  const hoje = p.dia === dayKey(Date.now()), ms = hoje ? p.missoes || [] : [], ok = ms.filter(m => m.ok).length;
+  return `<div class="duo-c${eu ? ' eu' : ''}"><small class="sys-h">${eu ? 'VOCÊ' : 'DUPLA'}</small><b>${esc(p.nome)}</b>
+    <span>Nível ${p.level} · Rank ${esc(p.rank)}</span>
+    <span>${hoje && p.treino ? '✓ Treinou: ' + esc(p.treino) : 'Treino de hoje: pendente'}</span>
+    <span>Missões: ${ok}/${ms.length || '–'}</span>
+    <small>${p.em ? 'Atualizado ' + new Date(p.em).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : ''}</small></div>`;
+}
+function duoHomeHTML(){
+  if (!DUO.cfg()) return '<div id="duo-home" hidden></div>';
+  const par = DUO.par || LS.get('bb_duo_par', null);
+  return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div></section>`;
+}
+function duoHTML(){
+  const c = DUO.cfg();
+  return `<div class="card"><b>Dupla (modo casal)</b>
+    ${!SYNC.cfg() ? '<span class="note">Ative primeiro a sincronização na nuvem acima.</span>' : c ? `<span class="note">Ligado à dupla. O código abaixo é o mesmo nos dois celulares.</span>
+      <div class="confirm"><b class="mono">${esc(c.codigo)}</b></div>
+      <div class="grid2"><button class="btn sm" data-act="duoAtualizar">Atualizar agora</button><button class="btn sm ghost" data-act="duoSair">Sair da dupla</button></div>`
+    : `<span class="note">Liga o seu perfil ao do seu par: cada um vê o nível, as missões e o treino do dia do outro. Dieta, medidas e conversas com o mentor continuam privadas.</span>
+      <button class="btn sm primary" data-act="duoNovo">Criar código da dupla</button>
+      <div class="row" style="flex-wrap:nowrap"><input class="input" id="duo-in" placeholder="Recebi um código: XXXXX-XXXXX-XXXXX" autocapitalize="characters" style="flex:1;min-width:0"><button class="btn sm" data-act="duoEntrar">Entrar</button></div>`}</div>`;
 }
 async function iaServidorLigar(){
   if (Store.ai && !Store.ai.servidor) return;
@@ -3546,6 +3608,7 @@ function openSettings(){
       <div id="bk-area"></div></div>
     ${Store.ai?`<div class="card"><b>IA</b><span class="note">Disponível para pesquisar exercícios e ler fichas.</span></div>`:''}
     ${syncHTML()}
+    ${duoHTML()}
     <button class="btn ghost block" data-act="lock">${IC.lock}Trocar de perfil / bloquear</button>
     <div class="card" id="rz-area"><b>Começar do zero</b><span class="note">Apaga treinos, recordes, XP, níveis, títulos, medidas, diário de alimentação e fotos deste aparelho, e já carrega o treino híbrido (foco superior) de segunda a sexta.</span>
       <button class="btn danger block" data-act="askZerar">${IC.trash}Zerar tudo e começar do zero</button></div>`);
@@ -3709,6 +3772,17 @@ const ACTS = {
     try { await syncDecifra((await r.json()).blob); } catch(e){ LS.del('bb_sync'); toast('Chave incorreta.'); return; }
     await syncAgora(); await iaServidorLigar(); openSettings(); toast('Dados recuperados da nuvem!'); go('home'); },
   syncAgora: () => syncAgora(),
+  duoNovo: async () => { const ch = novaChave().slice(0, 17); LS.set('bb_duo', {codigo:ch});
+    let ok = false; try { ok = await duoPublicar(); } catch(e){}
+    if (!ok){ LS.del('bb_duo'); toast('Servidor indisponível. Tente de novo.'); return; }
+    openSettings(); toast('Dupla criada! Passe o código para o seu par.'); },
+  duoEntrar: async () => { const v = (($('#duo-in') || {}).value || '').trim().toUpperCase(); if (v.replace(/[^A-Z0-9]/g, '').length < 15){ toast('Código incompleto.'); return; }
+    LS.set('bb_duo', {codigo:v}); DUO.par = null;
+    if (!(await duoBuscar())){ LS.del('bb_duo'); toast('Não encontrei essa dupla. Confira o código.'); return; }
+    try { await duoPublicar(); } catch(e){ LS.del('bb_duo'); toast('Essa dupla já tem dois membros.'); return; }
+    openSettings(); toast('Dupla ligada com ' + DUO.par.nome + '!'); },
+  duoAtualizar: async () => { await duoAtualizar(); toast(DUO.par ? 'Dupla atualizada.' : 'Seu par ainda não entrou.'); },
+  duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
   syncVer: () => { const c = SYNC.cfg(), el = $('#sync-chave'); if (c && el) el.innerHTML = `<div class="confirm"><b class="mono">${esc(c.chave)}</b><span class="note">Anote e guarde. Sem ela não dá para recuperar seus dados em outro celular, e ninguém (nem eu) consegue recuperá-la.</span></div>`; },
   syncDesliga: () => { LS.del('bb_sync'); SYNC.id = SYNC.key = null; if (Store.ai && Store.ai.servidor){ Store.ai = null; Store.aiImages = false; } toast('Sincronização desligada neste aparelho. Seus dados continuam aqui.'); openSettings(); },
   vozPreset: t => { S.sys.vozPreset = t.dataset.k; Store.persistLocal(); mentorRender(); testarVoz(); },

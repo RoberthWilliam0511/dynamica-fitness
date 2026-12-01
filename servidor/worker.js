@@ -36,6 +36,30 @@ export default {
       return json({erro: 'Método não permitido'}, 405);
     }
 
+    // ---------- dupla: espaço compartilhado (criptografado) entre dois perfis ----------
+    const d = url.pathname.match(/^\/duo\/([a-f0-9]{64})(?:\/([a-z0-9]{1,16}))?$/);
+    if (d) {
+      const k = 'duo:' + d[1];
+      if (req.method === 'GET' && !d[2]) {
+        const v = await env.DADOS.get(k);
+        return new Response(v || '{}', {headers: {...CORS, 'Content-Type': 'application/json'}});
+      }
+      if (req.method === 'PUT' && d[2]) {
+        const id = req.headers.get('X-Sync-Id') || '';
+        if (!ID_OK.test(id) || !(await env.DADOS.get('perfil:' + id))) return json({erro: 'Ative a sincronização no app.'}, 401);
+        const txt = await req.text();
+        if (txt.length > 400 * 1024) return json({erro: 'Dados grandes demais'}, 413);
+        let b; try { b = JSON.parse(txt); } catch (e) { return json({erro: 'JSON inválido'}, 400); }
+        if (typeof b.blob !== 'string') return json({erro: 'Formato inválido'}, 400);
+        let tudo = {}; try { tudo = JSON.parse((await env.DADOS.get(k)) || '{}'); } catch (e) {}
+        if (!tudo[d[2]] && Object.keys(tudo).length >= 2) return json({erro: 'Essa dupla já tem dois membros.'}, 409);
+        tudo[d[2]] = {em: Date.now(), blob: b.blob};
+        await env.DADOS.put(k, JSON.stringify(tudo));
+        return json({ok: true});
+      }
+      return json({erro: 'Método não permitido'}, 405);
+    }
+
     // ---------- IA (Gemini) ----------
     if (url.pathname === '/ia' && req.method === 'POST') {
       const id = req.headers.get('X-Sync-Id') || '';
