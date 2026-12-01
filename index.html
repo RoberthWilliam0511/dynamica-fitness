@@ -632,7 +632,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
   *,*::before,*::after{animation:none!important;transition:none!important}
   #bgfx span{transform:translateX(var(--x,40vw))}
 }
-.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
+.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.raid{margin:6px 0}.raid span{display:flex;justify-content:space-between;font-size:.8rem;color:var(--s-t2);margin-bottom:3px}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1361,6 +1361,7 @@ function sysCalc(){
     if (t > hoje - 28*DIA_MS){ mDone += n; mTot += ms.length; }
     if (n) ledger.push({ts:t + 12*3600e3, xp:n*2 + (n === ms.length ? 5 : 0), tipo:'missao', txt:`Missões diárias ${n}/${ms.length}`, todas:n === ms.length});
   }
+  ledger.push(...raidXP());
   for (const d of duoDias().dias) if (d.xp) ledger.push({ts:d.ts + 13*3600e3, xp:d.xp, tipo:'duo', txt:`Sinergia de Dupla: ${d.shared.length} missão(ões) juntos${d.treino ? ' + treino dos dois' : ''}${d.streak > 1 ? ' · Duo Streak ' + d.streak : ''}`});
   for (const p of (S.sys.provasHist||[])) ledger.push(p.ok ? {ts:p.ts, xp:100, tipo:'prova', txt:`Prova de promoção concluída: Rank ${RANKS[p.alvo]}`} : {ts:p.ts, xp:0, tipo:'pen', txt:`Prova de promoção para Rank ${RANKS[p.alvo]} falhou`});
   const totalXp = ledger.reduce((a,e) => a + e.xp, 0), lvl = levelFrom(totalXp);
@@ -3309,7 +3310,8 @@ function duoResumo(){
   const c = sysCalc(), k = dayKey(Date.now()), ms = missoesDia(k);
   const tr = S.sessoes.filter(s => dayKey(s.ts) === k);
   return {nome:(S.perfil && S.perfil.nome) || (PERFIL === 'p0611' ? 'Parceira' : 'Parceiro'), level:c.level, rank:c.rank, streak:c.streak, dia:k,
-    missoes:ms.map(m => ({id:m.id, nome:m.nome, ok:!!m.ok})), treino:tr.length ? tr[tr.length - 1].fichaNome : null, em:Date.now()};
+    missoes:ms.map(m => ({id:m.id, nome:m.nome, ok:!!m.ok})), treino:tr.length ? tr[tr.length - 1].fichaNome : null, em:Date.now(),
+    sem:semanaMinha(weekStart(Date.now())), semAnt:semanaMinha(addDays(weekStart(Date.now()), -7))};
 }
 async function duoPublicar(){
   if (!(await duoPrep()) || !(await syncPrep())) return false;
@@ -3331,6 +3333,9 @@ async function duoBuscar(){
     if (!ant || ant.join() !== ok.join()){
       H[p.dia] = ok; const lim = dayKey(Date.now() - 60*DIA_MS); for (const k of Object.keys(H)) if (k < lim) delete H[k];
       S.sys.duoHist = H; Store.persistLocal(); }
+    const W = S.sys.duoSem || {}; let mud = false;
+    for (const w of [p.sem, p.semAnt]) if (w && w.ws && JSON.stringify(W[w.ws]) !== JSON.stringify(w)){ W[w.ws] = w; mud = true; }
+    if (mud){ const lim = addDays(weekStart(Date.now()), -70); for (const k of Object.keys(W)) if (+k < lim) delete W[k]; S.sys.duoSem = W; Store.persistLocal(); }
   }
   return DUO.par;
 }
@@ -3352,6 +3357,33 @@ function duoDias(){
   const ult = dias.filter(d => d.junto).pop(), ontem = dayKey(Date.now() - DIA_MS);
   return {dias, streak: ult && (ult.k === hoje || ult.k === ontem) ? ult.streak : 0, hoje: dias.find(d => d.k === hoje) || null};
 }
+/* RAID DE CASAL: meta da semana somando os dois (seg a dom). Concluída = +60 XP para cada um. */
+function semanaMinha(ws){
+  const we = addDays(ws, 7); let agua = 0, mis = 0;
+  for (let t = ws; t < we && t <= Date.now(); t = addDays(t, 1)){ const k = dayKey(t); agua += aguaDia(S.diario[k] || {}); mis += missoesDia(k).filter(m => m.ok).length; }
+  return {ws, treinos:S.sessoes.filter(x => x.ts >= ws && x.ts < we).length, meta:+S.perfil.meta || 4, agua:Math.round(agua / 100) / 10, aguaMeta:aguaMeta(), missoes:mis};
+}
+function raid(ws){
+  const eu = semanaMinha(ws), par = (S.sys.duoSem || {})[ws] || {treinos:0, meta:+S.perfil.meta || 4, agua:0, aguaMeta:aguaMeta(), missoes:0};
+  const obj = [
+    {nome:'Treinos', v:eu.treinos + par.treinos, alvo:eu.meta + par.meta, un:''},
+    {nome:'Água', v:Math.round((eu.agua + par.agua) * 10) / 10, alvo:Math.round((eu.aguaMeta + par.aguaMeta) * 5), un:' L'},
+    {nome:'Missões', v:eu.missoes + par.missoes, alvo:50, un:''}];
+  return {ws, obj, ok:obj.every(o => o.v >= o.alvo)};
+}
+function raidXP(){
+  if (!DUO.cfg() && !S.sys.duoSem) return [];
+  const out = [], cur = weekStart(Date.now());
+  for (const k of Object.keys(S.sys.duoSem || {})){ const ws = +k; if (ws > cur) continue; const R = raid(ws);
+    if (R.ok) out.push({ts:ws === cur ? Date.now() - 1 : addDays(ws, 7) - 1, xp:60, tipo:'raid', txt:'Raid de Casal concluída (semana de ' + ddmm(ws) + ')'}); }
+  return out;
+}
+function raidHTML(){
+  const R = raid(weekStart(Date.now())), fim = Math.ceil((addDays(R.ws, 7) - Date.now()) / DIA_MS);
+  return `<p class="sys-h" style="margin-top:12px">[ RAID DE CASAL ]</p>
+    ${R.obj.map(o => `<div class="raid"><span>${o.nome}<b>${fmt(o.v, 1)}${o.un} / ${o.alvo}${o.un}</b></span><div class="xpbar"><i style="width:${Math.min(100, o.alvo ? o.v / o.alvo * 100 : 0)}%"></i></div></div>`).join('')}
+    <p class="sys-m">${R.ok ? '✓ Raid concluída! +60 XP para cada um.' : `Somem os dois até domingo (${fim} dia${fim > 1 ? 's' : ''}) para ganhar +60 XP cada.`}</p>`;
+}
 function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
 function duoCardHTML(p, eu){
   if (!p) return `<div class="duo-c vazio"><b>Aguardando</b><small>quando o seu par entrar com o código, aparece aqui</small></div>`;
@@ -3368,7 +3400,7 @@ function duoHomeHTML(){
   const dd = duoDias(), h = dd.hoje;
   return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div>
     <div class="duo-s"><span><b>🔥 ${dd.streak}</b><small>Duo Streak</small></span><span><b>${h ? h.shared.length : 0}</b><small>missões juntos hoje</small></span><span><b>+${h ? h.xp : 0}</b><small>XP de sinergia hoje</small></span></div>
-    <p class="sys-m">Missão feita pelos dois no mesmo dia: +1 XP extra cada. Treinaram os dois: +10 XP. Dias seguidos em dupla (os dois treinam ou fecham 3+ missões iguais) aumentam o Duo Streak e dão até +7 XP por dia.</p></section>`;
+    <p class="sys-m">Missão feita pelos dois no mesmo dia: +1 XP extra cada. Treinaram os dois: +10 XP. Dias seguidos em dupla (os dois treinam ou fecham 3+ missões iguais) aumentam o Duo Streak e dão até +7 XP por dia.</p>${raidHTML()}</section>`;
 }
 function duoHTML(){
   const c = DUO.cfg();
