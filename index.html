@@ -1026,7 +1026,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '28 · 01/12';
+const APP_VER = '29 · 01/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -3284,13 +3284,17 @@ async function syncAgora(silencioso){
     else if (r.status !== 404) throw new Error('servidor ' + r.status);
     final.salvoEm = Math.max(final.salvoEm || 0, loc.salvoEm || 0, Date.now() - 1);
     if (JSON.stringify(final) !== JSON.stringify(loc)){ LS.set(DATA_KEY, final); Store.loadLocal(); refresh(); }
+    const assin = (() => { const {salvoEm, ...x} = final; const t = JSON.stringify(x); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h + ':' + t.length; })();
+    if (r.ok && assin === LS.get('bb_sync_assin', '')){ SYNC.ultimo = Date.now(); LS.set('bb_sync_ult', SYNC.ultimo); syncStatus('Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})); return true; }
     const put = await fetch(`${srvUrl()}/sync/${SYNC.id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({salvoEm:final.salvoEm, blob:await syncCifra(final)})});
     if (!put.ok) throw new Error('servidor ' + put.status);
+    LS.set('bb_sync_assin', assin);
     SYNC.ultimo = Date.now(); LS.set('bb_sync_ult', SYNC.ultimo); syncStatus('Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}));
     return true;
   } catch(e){ syncStatus('Sem conexão com a nuvem. Tento de novo depois.'); if (!silencioso) toast('Não consegui sincronizar agora.'); return false; }
 }
-function syncAgendar(){ duoAgendar(); if (!SYNC.cfg()) return; clearTimeout(SYNC.push); SYNC.push = setTimeout(() => syncAgora(true), 4000); }
+function syncAgendar(){ duoAgendar(); if (!SYNC.cfg()) return; clearTimeout(SYNC.push); SYNC.push = setTimeout(() => { SYNC.push = null; syncAgora(true); }, 20000); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.push){ clearTimeout(SYNC.push); SYNC.push = null; syncAgora(true); } });
 function syncHTML(){
   const c = SYNC.cfg();
   return `<div class="card"><b>Sincronização na nuvem</b>
@@ -3322,11 +3326,15 @@ function duoResumo(){
     missoes:ms.map(m => ({id:m.id, nome:m.nome, ok:!!m.ok})), treino:tr.length ? tr[tr.length - 1].fichaNome : null, em:Date.now(),
     sem:semanaMinha(weekStart(Date.now())), semAnt:semanaMinha(addDays(weekStart(Date.now()), -7)), raidCfg:S.sys.raidCfg || {}};
 }
-async function duoPublicar(){
+async function duoPublicar(forcar){
   if (!(await duoPrep()) || !(await syncPrep())) return false;
   DUO.eu = duoResumo(); DUO.eu.foto = await duoFoto(); DUO.eu.incentivo = LS.get('bb_duo_inc', null);
+  const {em, ...cmp} = DUO.eu, txt = JSON.stringify(cmp); let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) | 0;
+  const assin = DUO.id.slice(0, 8) + h + ':' + txt.length;
+  if (!forcar && assin === LS.get('bb_duo_assin', '')) return true;   // nada novo: não gasta gravação
   const r = await fetch(`${srvUrl()}/duo/${DUO.id}/${PERFIL || 'p'}`, {method:'PUT', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({blob:await duoCifra(DUO.eu)})}).catch(() => null);
   if (r && r.status === 409) throw new Error('cheia');
+  if (r && r.ok) LS.set('bb_duo_assin', assin);
   return !!(r && r.ok);
 }
 async function duoBuscar(){
@@ -3470,7 +3478,7 @@ function raidHTML(){
       <p class="sys-m">Contra-ataque: 2 dias seguidos sem treino nem dieta de nenhum dos dois, o chefe recupera 500 HP.</p></details>
   </section>`;
 }
-setInterval(() => { if (DUO.cfg() && document.visibilityState === 'visible') duoAtualizar(); }, 120e3);
+setInterval(async () => { if (DUO.cfg() && document.visibilityState === 'visible'){ await duoBuscar(); if (S.view === 'casal') refresh(); } }, 300e3);
 /* foto do mural escolhida direto da galeria (não precisa ser uma foto de evolução) */
 document.addEventListener('change', async e => {
   if (e.target.id !== 'duo-foto-in' || !e.target.files[0]) return;
@@ -3504,7 +3512,7 @@ async function duoNotificar(txt){
   const r = await fetch(`${srvUrl()}/duo/${DUO.id}/notify/${slot}`, {method:'POST', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({blob:await duoCifra({de, txt})})}).catch(() => null);
   const j = r && r.ok ? await r.json().catch(() => ({})) : {}; return !!j.push;
 }
-function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
+function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 20000); }
 /* MURAL: só envia a foto se a pessoa ligar "Compartilhar minha foto". Vai a mais recente (de frente, se houver), em miniatura. */
 async function duoFoto(){
   if (!LS.get('bb_duo_foto_on', false)) return null;
@@ -4008,13 +4016,13 @@ const ACTS = {
     await syncAgora(); await iaServidorLigar(); openSettings(); toast('Dados recuperados da nuvem!'); go('home'); },
   syncAgora: () => syncAgora(),
   duoNovo: async () => { const ch = novaChave().slice(0, 17); LS.set('bb_duo', {codigo:ch});
-    let ok = false; try { ok = await duoPublicar(); } catch(e){}
+    let ok = false; try { ok = await duoPublicar(true); } catch(e){}
     if (!ok){ LS.del('bb_duo'); toast('Servidor indisponível. Tente de novo.'); return; }
     openSettings(); toast('Dupla criada! Passe o código para o seu par.'); },
   duoEntrar: async () => { const v = (($('#duo-in') || {}).value || '').trim().toUpperCase(); if (v.replace(/[^A-Z0-9]/g, '').length < 15){ toast('Código incompleto.'); return; }
     LS.set('bb_duo', {codigo:v}); DUO.par = null;
     if (!(await duoBuscar())){ LS.del('bb_duo'); toast('Não encontrei essa dupla. Confira o código.'); return; }
-    try { await duoPublicar(); } catch(e){ LS.del('bb_duo'); toast('Essa dupla já tem dois membros.'); return; }
+    try { await duoPublicar(true); } catch(e){ LS.del('bb_duo'); toast('Essa dupla já tem dois membros.'); return; }
     openSettings(); toast('Dupla ligada com ' + DUO.par.nome + '!'); },
   duoAtualizar: async () => { await duoAtualizar(); toast(DUO.par ? 'Dupla atualizada.' : 'Seu par ainda não entrou.'); },
   duoInc: async (el) => { const i = +el.dataset.i, txt = (i >= 0 ? INCENTIVOS[i] : (($('#duo-inc-txt') || {}).value || '').trim()).slice(0, 80);
