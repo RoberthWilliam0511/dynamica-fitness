@@ -632,7 +632,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
   *,*::before,*::after{animation:none!important;transition:none!important}
   #bgfx span{transform:translateX(var(--x,40vw))}
 }
-.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.raid{margin:6px 0}.raid span{display:flex;justify-content:space-between;font-size:.8rem;color:var(--s-t2);margin-bottom:3px}.duo-f{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid rgba(var(--s-r1),.3);margin-bottom:4px;background:var(--s-k5)}div.duo-f{display:grid;place-items:center;text-align:center;font-size:.7rem;color:var(--s-t3);padding:8px}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
+.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.raid{margin:6px 0}.raid span{display:flex;justify-content:space-between;font-size:.8rem;color:var(--s-t2);margin-bottom:3px}.duo-f{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid rgba(var(--s-r1),.3);margin-bottom:4px;background:var(--s-k5)}div.duo-f{display:grid;place-items:center;text-align:center;font-size:.7rem;color:var(--s-t3);padding:8px}.duo-inc{margin-top:8px}.duo-inc summary{list-style:none;cursor:pointer}.duo-inc summary::-webkit-details-marker{display:none}.duo-incl{display:flex;flex-direction:column;gap:6px;margin-top:6px}.duo-incl .btn{justify-content:flex-start;text-align:left}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -3315,7 +3315,7 @@ function duoResumo(){
 }
 async function duoPublicar(){
   if (!(await duoPrep()) || !(await syncPrep())) return false;
-  DUO.eu = duoResumo(); DUO.eu.foto = await duoFoto();
+  DUO.eu = duoResumo(); DUO.eu.foto = await duoFoto(); DUO.eu.incentivo = LS.get('bb_duo_inc', null);
   const r = await fetch(`${srvUrl()}/duo/${DUO.id}/${PERFIL || 'p'}`, {method:'PUT', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({blob:await duoCifra(DUO.eu)})}).catch(() => null);
   if (r && r.status === 409) throw new Error('cheia');
   return !!(r && r.ok);
@@ -3327,6 +3327,12 @@ async function duoBuscar(){
   const tudo = await r.json().catch(() => ({}));
   for (const [slot, v] of Object.entries(tudo)) if (slot !== PERFIL){ try { DUO.par = await duoDecifra(v.blob); LS.set('bb_duo_par', DUO.par); } catch(e){} }
   const p = DUO.par;
+  const inc = p && p.incentivo;
+  if (inc && inc.id && inc.id !== LS.get('bb_duo_inc_visto', null) && Date.now() - inc.em < 2*DIA_MS){
+    LS.set('bb_duo_inc_visto', inc.id);
+    SYS_Q.push({t:'DUPLA', big:inc.txt, sub:'— ' + (p.nome || 'seu par') + ', ' + new Date(inc.em).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})});
+    if ($('#syspop').hidden) sysPopNext();
+  }
   if (p && p.dia){   // guarda o que o par concluiu em cada dia, para calcular a Sinergia e o Duo Streak
     const ok = (p.missoes || []).filter(m => m.ok).map(m => m.id).concat(p.treino ? ['treino'] : []).sort();
     const H = S.sys.duoHist || {}, ant = H[p.dia];
@@ -3384,6 +3390,8 @@ function raidHTML(){
     ${R.obj.map(o => `<div class="raid"><span>${o.nome}<b>${fmt(o.v, 1)}${o.un} / ${o.alvo}${o.un}</b></span><div class="xpbar"><i style="width:${Math.min(100, o.alvo ? o.v / o.alvo * 100 : 0)}%"></i></div></div>`).join('')}
     <p class="sys-m">${R.ok ? '✓ Raid concluída! +60 XP para cada um.' : `Somem os dois até domingo (${fim} dia${fim > 1 ? 's' : ''}) para ganhar +60 XP cada.`}</p>`;
 }
+setInterval(() => { if (DUO.cfg() && document.visibilityState === 'visible') duoAtualizar(); }, 120e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DUO.cfg()) duoAtualizar(); });
 function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
 /* MURAL: só envia a foto se a pessoa ligar "Compartilhar minha foto". Vai a mais recente (de frente, se houver), em miniatura. */
 async function duoFoto(){
@@ -3395,6 +3403,21 @@ async function duoFoto(){
   try { const blob = await (await fetch(f.data)).blob(); const o = {id:f.id, ts:f.ts, pose:f.pose, data:await compressImg(blob, 360, .7)}; LS.set('bb_duo_foto', o); return o; }
   catch(e){ return null; }
 }
+const INCENTIVOS = ['Bora! Falta pouco para fechar o dia 💪', 'Não esquece da água! 💧', 'Hora do treino, estou contigo! 🔥', 'Fecha as missões e garante o XP da dupla ⚔️', 'Orgulho de você, continua assim ❤️'];
+function duoFalta(p){
+  if (!p || p.dia !== dayKey(Date.now())) return '';
+  const ms = p.missoes || [], f = ms.filter(m => !m.ok).length, out = [];
+  if (!p.treino) out.push('treino'); if (f) out.push(f + ' missão(ões)');
+  return out.length ? 'Falta: ' + out.join(' + ') : 'Fechou tudo hoje ✓';
+}
+function duoIncHTML(par){
+  if (!par) return '';
+  const ult = LS.get('bb_duo_inc', null), espera = ult && Date.now() - ult.em < 10*60e3;
+  return `<details class="duo-inc"><summary class="btn sm block">📣 Enviar incentivo para ${esc(par.nome)}${duoFalta(par) ? ' · ' + esc(duoFalta(par)) : ''}</summary>
+    ${espera ? '<p class="sys-m">Incentivo enviado. Dá para mandar outro em alguns minutos.</p>' : `<div class="duo-incl">${INCENTIVOS.map((t, i) => `<button class="btn sm ghost" data-act="duoInc" data-i="${i}">${esc(t)}</button>`).join('')}
+    <div class="row" style="flex-wrap:nowrap"><input class="input" id="duo-inc-txt" maxlength="80" placeholder="Ou escreva o seu…" style="flex:1;min-width:0"><button class="btn sm primary" data-act="duoInc" data-i="-1">Enviar</button></div></div>`}
+    <p class="sys-m">Aparece em destaque quando ${esc(par.nome)} abrir o app.</p></details>`;
+}
 function duoCardHTML(p, eu){
   if (!p) return `<div class="duo-c vazio"><b>Aguardando</b><small>quando o seu par entrar com o código, aparece aqui</small></div>`;
   const hoje = p.dia === dayKey(Date.now()), ms = hoje ? p.missoes || [] : [], ok = ms.filter(m => m.ok).length;
@@ -3404,14 +3427,14 @@ function duoCardHTML(p, eu){
   return `<div class="duo-c${eu ? ' eu' : ''}">${fimg}<small class="sys-h">${eu ? 'VOCÊ' : 'DUPLA'}</small><b>${esc(p.nome)}</b>
     <span>Nível ${p.level} · Rank ${esc(p.rank)}</span>
     <span>${hoje && p.treino ? '✓ Treinou: ' + esc(p.treino) : 'Treino de hoje: pendente'}</span>
-    <span>Missões: ${ok}/${ms.length || '–'}</span>
+    <span>Missões: ${ok}/${ms.length || '–'}</span>${eu ? '' : `<span class="neon">${esc(duoFalta(p))}</span>`}
     <small>${p.em ? 'Atualizado ' + new Date(p.em).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : ''}</small></div>`;
 }
 function duoHomeHTML(){
   if (!DUO.cfg()) return '<div id="duo-home" hidden></div>';
   const par = DUO.par || LS.get('bb_duo_par', null);
   const dd = duoDias(), h = dd.hoje;
-  return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div>
+  return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div>${duoIncHTML(par)}
     <div class="duo-s"><span><b>🔥 ${dd.streak}</b><small>Duo Streak</small></span><span><b>${h ? h.shared.length : 0}</b><small>missões juntos hoje</small></span><span><b>+${h ? h.xp : 0}</b><small>XP de sinergia hoje</small></span></div>
     <p class="sys-m">Missão feita pelos dois no mesmo dia: +1 XP extra cada. Treinaram os dois: +10 XP. Dias seguidos em dupla (os dois treinam ou fecham 3+ missões iguais) aumentam o Duo Streak e dão até +7 XP por dia.</p>${raidHTML()}</section>`;
 }
@@ -3858,6 +3881,12 @@ const ACTS = {
     try { await duoPublicar(); } catch(e){ LS.del('bb_duo'); toast('Essa dupla já tem dois membros.'); return; }
     openSettings(); toast('Dupla ligada com ' + DUO.par.nome + '!'); },
   duoAtualizar: async () => { await duoAtualizar(); toast(DUO.par ? 'Dupla atualizada.' : 'Seu par ainda não entrou.'); },
+  duoInc: async (el) => { const i = +el.dataset.i, txt = (i >= 0 ? INCENTIVOS[i] : (($('#duo-inc-txt') || {}).value || '').trim()).slice(0, 80);
+    if (!txt){ toast('Escreva uma mensagem.'); return; }
+    LS.set('bb_duo_inc', {id:'in' + uid(), txt, em:Date.now()});
+    let ok = false; try { ok = await duoPublicar(); } catch(e){}
+    const h = $('#duo-home'); if (h) h.outerHTML = duoHomeHTML();
+    toast(ok ? 'Incentivo enviado! 📣' : 'Sem conexão agora; vai junto na próxima sincronização.'); },
   duoFotoTog: async () => { const on = !LS.get('bb_duo_foto_on', false); LS.set('bb_duo_foto_on', on); if (!on) LS.del('bb_duo_foto');
     openSettings(); await duoAtualizar(); toast(on ? 'Sua foto mais recente agora aparece no mural da dupla.' : 'Sua foto saiu do mural.'); },
   duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
