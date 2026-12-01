@@ -3,3 +3,4 @@ index.backup-antes-sistema.html
 .wrangler/
 servidor/.wrangler/
 node_modules/
+.claude/
