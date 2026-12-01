@@ -1026,6 +1026,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
+const APP_VER = '28 · 01/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -3842,6 +3843,7 @@ function openSettings(){
     ${Store.ai?`<div class="card"><b>IA</b><span class="note">Disponível para pesquisar exercícios e ler fichas.</span></div>`:''}
     ${syncHTML()}
     ${duoHTML()}
+    <p class="note" style="text-align:center">Versão do app: ${APP_VER}</p>
     <button class="btn ghost block" data-act="lock">${IC.lock}Trocar de perfil / bloquear</button>
     <div class="card" id="rz-area"><b>Começar do zero</b><span class="note">Apaga treinos, recordes, XP, níveis, títulos, medidas, diário de alimentação e fotos deste aparelho, e já carrega o treino híbrido (foco superior) de segunda a sexta.</span>
       <button class="btn danger block" data-act="askZerar">${IC.trash}Zerar tudo e começar do zero</button></div>`);
@@ -4423,7 +4425,20 @@ function buildBgfx(){
 <script>
 /* App instalável: modo offline (service worker) + aviso de instalação */
 (function(){
-  if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function(){
+    /* atualização automática: ao voltar para o app, procura versão nova; quando ela assume, recarrega (fora do treino) */
+    var tinha = !!navigator.serviceWorker.controller, recarregou = false;
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      reg.update().catch(function(){});
+      document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') reg.update().catch(function(){}); });
+      setInterval(function(){ reg.update().catch(function(){}); }, 30 * 60e3);
+    }).catch(function(){});
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (!tinha || recarregou) { tinha = true; return; }
+      if (typeof ATIVO !== 'undefined' && ATIVO){ try { toast('Nova versão do app pronta. Ela entra quando você terminar o treino.'); } catch(e){} return; }
+      recarregou = true; location.reload();
+    });
+  });
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) return;
   try { if (localStorage.getItem('bb_install_x') === '1') return; } catch(e){}
