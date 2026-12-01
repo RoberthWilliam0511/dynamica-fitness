@@ -3563,12 +3563,12 @@ function casalMisHTML(){
     <p class="sys-m">${hoje ? 'Missões iguais feitas pelos dois no mesmo dia dão Sinergia.' : nome + ' ainda não abriu o app hoje.'} Para remover ou criar missões: aba Sistema → Missões.</p></section>`;
 }
 function vCasal(){
-  if (!DUO.cfg()) return `<h1>Casal</h1><section class="sysw"><p class="sys-h">[ MODO CASAL ]</p><h2>Liguem os dois perfis</h2><p class="sys-m">Com a dupla ligada aparecem aqui o mural lado a lado, a Sinergia, o Duo Streak, a Raid semanal e os incentivos.</p></section>${duoHTML()}
+  if (!DUO.cfg()) return `<h1>Casal</h1><section class="sysw"><p class="sys-h">[ MODO CASAL ]</p><h2>Liguem os dois perfis</h2><p class="sys-m">Com a dupla ligada aparecem aqui o mural lado a lado, a Sinergia, o Duo Streak, a Raid semanal e os incentivos.</p><button class="btn primary block" data-act="mais" data-k="config">Ligar a dupla nas configurações</button></section>
     <button class="btn block" data-act="nav" data-v="fotos">${IC.camera}Fotos de evolução</button>`;
   setTimeout(raidPops, 600);
   return `<h1>Casal</h1>${duoHomeHTML()}${casalMisHTML()}${raidHTML()}
     <div class="grid2"><button class="btn" data-act="nav" data-v="fotos">${IC.camera}Fotos de evolução</button><label class="btn">${IC.camera}Trocar foto do mural<input type="file" accept="image/*" id="duo-foto-in" hidden></label></div>
-    ${duoHTML()}`;
+    <p class="sys-m" style="text-align:center">Código da dupla, notificações e foto: engrenagem → Dupla.</p>`;
 }
 function duoHTML(){
   const c = DUO.cfg();

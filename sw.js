@@ -1,6 +1,6 @@
 /* Cache do app. Estratégia "rede primeiro": com internet, sempre pega a versão mais nova do servidor
    (e atualiza o cache); sem internet, usa o que está guardado. Assim nenhum arquivo fica velho no celular. */
-const CACHE = 'dynamica-v26';
+const CACHE = 'dynamica-v27';
 const ASSETS = ['./', './index.html', './alimentos-tabela.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting()));
