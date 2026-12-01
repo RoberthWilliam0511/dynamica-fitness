@@ -633,6 +633,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
   #bgfx span{transform:translateX(var(--x,40vw))}
 }
 .duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.raid{margin:6px 0}.raid span{display:flex;justify-content:space-between;font-size:.8rem;color:var(--s-t2);margin-bottom:3px}.duo-f{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid rgba(var(--s-r1),.3);margin-bottom:4px;background:var(--s-k5)}div.duo-f{display:grid;place-items:center;text-align:center;font-size:.7rem;color:var(--s-t3);padding:8px}.duo-inc{margin-top:8px}.duo-inc summary{list-style:none;cursor:pointer}.duo-inc summary::-webkit-details-marker{display:none}.duo-incl{display:flex;flex-direction:column;gap:6px;margin-top:6px}.duo-incl .btn{justify-content:flex-start;text-align:left}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
+.raidw .boss{font-size:1.3rem;margin:2px 0 8px;color:#ffb3b3;text-shadow:0 0 12px rgba(255,77,94,.6)}.hpbar{position:relative;height:22px;border:1px solid #ff4d5e;border-radius:4px;background:rgba(255,77,94,.08);overflow:hidden}.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#8b0014,#ff4d5e);box-shadow:0 0 12px #ff4d5e;transition:width .6s}.hpbar span{position:absolute;inset:0;display:grid;place-items:center;font:700 .78rem var(--f-mono);color:#fff;text-shadow:0 1px 2px #000}.mvp{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.78rem}.mvp b{color:var(--s-a2)}.mvpbar{flex:1;height:8px;border-radius:4px;background:rgba(255,122,192,.45);overflow:hidden}.mvpbar i{display:block;height:100%;background:#00a8ff}html.rosa .mvpbar{background:rgba(0,168,255,.45)}html.rosa .mvpbar i{background:#ff4fa3}.raidlog{margin:8px 0;font-size:.76rem;max-height:180px;overflow:auto}.raidlog div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(var(--s-r1),.12)}.crit{color:#ffd36b;font-size:.68rem}.regen{color:#ff4d5e;font-size:.68rem}.rank3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.rank3 .btn{flex-direction:column;gap:0;padding:6px 2px}.rank3 small{font-size:.62rem;opacity:.8}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -2538,7 +2539,6 @@ function vSistema(){
     ${abertas.map(f => `<div class="led"><span>${ddmm(f.ts)}</span><span><b>${esc(DIAS[new Date(f.ts).getDay()])}</b><small>Treino programado não feito</small></span>${ju < 3 ? `<button class="btn sm" data-act="sysJust" data-k="${esc(f.k)}">Justificar</button>` : '<em>sem saldo</em>'}</div>`).join('')}
     <p class="sys-m">${Math.max(0, 3 - ju)} justificativa(s) disponível(is) nos últimos 30 dias.</p></section>` : ''}
   <div class="grid2"><button class="btn" data-act="nav" data-v="fotos">${IC.camera}Evolução física</button><button class="btn" data-act="nav" data-v="inventario">${IC.grid}Inventário</button></div>
-  ${duoHomeHTML()}
   ${relatorioHTML()}
   ${provaHTML(c)}
   ${titulosHTML()}
@@ -2608,7 +2608,7 @@ function titulosCtx(c){
   const rm = S.sys.rm || rmTable(), F = S.sys.sexo === 'F';
   const best = L => Math.max(0, ...Object.values(rm).filter(r => liftOf(r.nome) === L).map(r => r.rm));
   return {c, peso:sysPeso(), F, prs:allPRs().length, sw:streakWeeks(), n:S.sessoes.length, ag:best('agach'), sp:best('supino'), tr:best('terra'),
-    missoes4:c.ledger.filter(e => e.tipo === 'missao' && e.todas).length, provas:(S.sys.provasHist||[]).filter(p => p.ok).length};
+    missoes4:c.ledger.filter(e => e.tipo === 'missao' && e.todas).length, raidS:c.ledger.filter(e => e.tipo === 'raid' && e.rank === 'S').length, provas:(S.sys.provasHist||[]).filter(p => p.ok).length};
 }
 const TITULOS = [
   ['despertado','Despertado','Registre seu primeiro treino.', x => x.n >= 1],
@@ -2626,7 +2626,8 @@ const TITULOS = [
   ['dungeon','Conquistador de Dungeons','Passe numa prova de promoção.', x => x.provas >= 1],
   ['veterano','Veterano','Alcance o nível 10.', x => x.c.level >= 10],
   ['elite','Elite em Ascensão','Alcance o Rank B.', x => x.c.rIdx >= 3],
-  ['lenda','Lenda Viva','Alcance o Rank S.', x => x.c.rIdx >= 5]
+  ['lenda','Lenda Viva','Alcance o Rank S.', x => x.c.rIdx >= 5],
+  ['portao','Matadores do Portão Vermelho','Derrote um chefe Rank S na Raid de Casal.', x => x.raidS >= 1]
 ];
 const tituloAtual = () => { const t = TITULOS.find(x => x[0] === S.sys.titulo && (S.sys.titulos||{})[x[0]]); return t ? t[1] : ''; };
 function titulosHTML(){
@@ -3270,7 +3271,7 @@ async function syncAgora(silencioso){
     const loc = LS.get(DATA_KEY, null) || {};
     let final = loc;
     if (r.ok){ const rem = await syncDecifra((await r.json()).blob);
-      const vazio = !(loc.sessoes || []).length && !(loc.medidas || []).length && !(loc.fichas || []).length;
+      const vazio = !SYNC.ultimo && !(loc.sessoes || []).length && !(loc.medidas || []).length && !(loc.fichas || []).length;
       final = syncUne(vazio ? {...loc, salvoEm:0} : loc, rem); }   // aparelho novo/vazio: a nuvem manda
     else if (r.status !== 404) throw new Error('servidor ' + r.status);
     final.salvoEm = Math.max(final.salvoEm || 0, loc.salvoEm || 0, Date.now() - 1);
@@ -3311,7 +3312,7 @@ function duoResumo(){
   const tr = S.sessoes.filter(s => dayKey(s.ts) === k);
   return {nome:(S.perfil && S.perfil.nome) || (PERFIL === 'p0611' ? 'Parceira' : 'Parceiro'), level:c.level, rank:c.rank, streak:c.streak, dia:k,
     missoes:ms.map(m => ({id:m.id, nome:m.nome, ok:!!m.ok})), treino:tr.length ? tr[tr.length - 1].fichaNome : null, em:Date.now(),
-    sem:semanaMinha(weekStart(Date.now())), semAnt:semanaMinha(addDays(weekStart(Date.now()), -7))};
+    sem:semanaMinha(weekStart(Date.now())), semAnt:semanaMinha(addDays(weekStart(Date.now()), -7)), raidCfg:S.sys.raidCfg || {}};
 }
 async function duoPublicar(){
   if (!(await duoPrep()) || !(await syncPrep())) return false;
@@ -3339,6 +3340,9 @@ async function duoBuscar(){
     if (!ant || ant.join() !== ok.join()){
       H[p.dia] = ok; const lim = dayKey(Date.now() - 60*DIA_MS); for (const k of Object.keys(H)) if (k < lim) delete H[k];
       S.sys.duoHist = H; Store.persistLocal(); }
+    const RC = S.sys.raidCfg || {}; let mudR = false;
+    for (const [w, v] of Object.entries(p.raidCfg || {})) if (v && (!RC[w] || (v.em || 0) > (RC[w].em || 0))){ RC[w] = v; mudR = true; }
+    if (mudR){ S.sys.raidCfg = RC; Store.persistLocal(); }
     const W = S.sys.duoSem || {}; let mud = false;
     for (const w of [p.sem, p.semAnt]) if (w && w.ws && JSON.stringify(W[w.ws]) !== JSON.stringify(w)){ W[w.ws] = w; mud = true; }
     if (mud){ const lim = addDays(weekStart(Date.now()), -70); for (const k of Object.keys(W)) if (+k < lim) delete W[k]; S.sys.duoSem = W; Store.persistLocal(); }
@@ -3346,7 +3350,7 @@ async function duoBuscar(){
   return DUO.par;
 }
 async function duoAtualizar(){ if (!DUO.cfg()) return;
-  if (LS.get('bb_duo_push', false) && pushOk() && Notification.permission === 'granted' && Date.now() - LS.get('bb_duo_push_em', 0) > DIA_MS) duoPushInscrever(false).catch(() => {}); try { await duoPublicar(); } catch(e){} await duoBuscar(); const el = $('#duo-home'); if (el) el.outerHTML = duoHomeHTML(); }
+  if (LS.get('bb_duo_push', false) && pushOk() && Notification.permission === 'granted' && Date.now() - LS.get('bb_duo_push_em', 0) > DIA_MS) duoPushInscrever(false).catch(() => {}); try { await duoPublicar(); } catch(e){} await duoBuscar(); if (S.view === 'casal') refresh(); }
 /* Sinergia: missões que os dois concluíram no mesmo dia (+1 XP cada) e treino dos dois (+10 XP).
    Dia "em dupla" = os dois treinaram ou fecharam 3+ missões iguais; dias seguidos formam o Duo Streak (+1 XP por dia de streak, até +7). */
 function duoDias(){
@@ -3364,34 +3368,79 @@ function duoDias(){
   const ult = dias.filter(d => d.junto).pop(), ontem = dayKey(Date.now() - DIA_MS);
   return {dias, streak: ult && (ult.k === hoje || ult.k === ontem) ? ult.streak : 0, hoje: dias.find(d => d.k === hoje) || null};
 }
-/* RAID DE CASAL: meta da semana somando os dois (seg a dom). Concluída = +60 XP para cada um. */
+/* RAID DE CASAL (chefe semanal): cada ação de um dos dois tira HP do chefe. Seg a dom, termina domingo 23:59. */
+const RAID_RANK = {
+  C:{nome:'Rank C · Semana Corrida', hp:8000, xp:80, desc:'Meta leve: cerca de 6 treinos somados.'},
+  A:{nome:'Rank A · Semana Focada', hp:13000, xp:180, desc:'Cerca de 8 a 9 treinos somados + dieta em dia.'},
+  S:{nome:'Rank S · Portão Vermelho', hp:20000, xp:400, desc:'10+ treinos somados, dieta e água quase todo dia. Dá o título "Matadores do Portão Vermelho".'}};
+const CHEFES = ['Golem de Ferro Fundido', 'Lobo das Sombras Famintas', 'Rei Lich do Sedentarismo', 'Hidra do Açúcar', 'Dragão Carmesim da Preguiça', 'Cavaleiro Sem Descanso', 'Aranha-Rainha do Sofá', 'Titã da Procrastinação'];
+const chefeNome = ws => CHEFES[Math.floor(ws / (7*DIA_MS)) % CHEFES.length];
 function semanaMinha(ws){
-  const we = addDays(ws, 7); let agua = 0, mis = 0;
-  for (let t = ws; t < we && t <= Date.now(); t = addDays(t, 1)){ const k = dayKey(t); agua += aguaDia(S.diario[k] || {}); mis += missoesDia(k).filter(m => m.ok).length; }
-  return {ws, treinos:S.sessoes.filter(x => x.ts >= ws && x.ts < we).length, meta:+S.perfil.meta || 4, agua:Math.round(agua / 100) / 10, aguaMeta:aguaMeta(), missoes:mis};
+  const we = addDays(ws, 7), dias = []; let agua = 0, mis = 0;
+  for (let t = ws; t < we && t <= Date.now(); t = addDays(t, 1)){ const k = dayKey(t), ms = missoesDia(k), ok = id => !!(ms.find(m => m.id === id) || {}).ok;
+    agua += aguaDia(S.diario[k] || {}); mis += ms.filter(m => m.ok).length;
+    dias.push({k, t:S.sessoes.some(x => dayKey(x.ts) === k), a:ok('agua'), d:ok('prot')}); }
+  return {ws, treinos:S.sessoes.filter(x => x.ts >= ws && x.ts < we).length, meta:+S.perfil.meta || 4, agua:Math.round(agua / 100) / 10, aguaMeta:aguaMeta(), missoes:mis, dias};
 }
-function raid(ws){
-  const eu = semanaMinha(ws), par = (S.sys.duoSem || {})[ws] || {treinos:0, meta:+S.perfil.meta || 4, agua:0, aguaMeta:aguaMeta(), missoes:0};
-  const obj = [
-    {nome:'Treinos', v:eu.treinos + par.treinos, alvo:eu.meta + par.meta, un:''},
-    {nome:'Água', v:Math.round((eu.agua + par.agua) * 10) / 10, alvo:Math.round((eu.aguaMeta + par.aguaMeta) * 5), un:' L'},
-    {nome:'Missões', v:eu.missoes + par.missoes, alvo:50, un:''}];
-  return {ws, obj, ok:obj.every(o => o.v >= o.alvo)};
+const raidCfg = ws => (S.sys.raidCfg || {})[ws] || {rank:'C', loot:'', em:0};
+function raidBoss(ws){
+  const cfg = raidCfg(ws), R = RAID_RANK[cfg.rank] || RAID_RANK.C, eu = semanaMinha(ws), parS = (S.sys.duoSem || {})[ws] || {}, parD = {};
+  for (const d of (parS.dias || [])) parD[d.k] = d;
+  let hp = R.hp, dE = 0, dP = 0, ociosos = 0, venceu = null; const log = [];
+  for (const e of eu.dias){
+    const q = parD[e.k] || {}, critT = e.t && q.t, critD = e.d && q.d;
+    const xe = (e.t ? 1000 * (critT ? 2 : 1) : 0) + (e.d ? 500 * (critD ? 2 : 1) : 0) + (e.a ? 500 : 0);
+    const xp = (q.t ? 1000 * (critT ? 2 : 1) : 0) + (q.d ? 500 * (critD ? 2 : 1) : 0) + (q.a ? 500 : 0);
+    let regen = 0;
+    if (e.t || e.d || q.t || q.d) ociosos = 0; else if (++ociosos >= 2 && e.k !== dayKey(Date.now())){ regen = 500; ociosos = 0; }
+    if (!venceu){ hp = Math.min(R.hp, Math.max(0, hp - xe - xp + regen)); if (hp === 0) venceu = e.k; }
+    dE += xe; dP += xp; log.push({k:e.k, xe, xp, critT, critD, regen});
+  }
+  const nE = dE / (eu.meta || 4), nP = dP / (parS.meta || 4), tot = nE + nP;
+  return {ws, cfg, R, hp, venceu, dE, dP, log, mvpE:tot ? Math.round(nE / tot * 100) : 50, fim:addDays(ws, 7) <= Date.now()};
 }
 function raidXP(){
-  if (!DUO.cfg() && !S.sys.duoSem) return [];
-  const out = [], cur = weekStart(Date.now());
-  for (const k of Object.keys(S.sys.duoSem || {})){ const ws = +k; if (ws > cur) continue; const R = raid(ws);
-    if (R.ok) out.push({ts:ws === cur ? Date.now() - 1 : addDays(ws, 7) - 1, xp:60, tipo:'raid', txt:'Raid de Casal concluída (semana de ' + ddmm(ws) + ')'}); }
+  const out = [], cur = weekStart(Date.now()), sem = new Set(Object.keys(S.sys.duoSem || {}).map(Number));
+  if (DUO.cfg()) sem.add(cur);
+  for (const ws of sem){ if (ws > cur) continue; const B = raidBoss(ws);
+    if (B.venceu) out.push({ts:Math.min(Date.now() - 1, new Date(B.venceu + 'T20:00:00').getTime()), xp:B.R.xp, tipo:'raid', rank:B.cfg.rank, txt:`Raid de Casal: ${chefeNome(ws)} derrotado (${B.cfg.rank})`}); }
   return out;
 }
+function raidPops(){
+  const B = raidBoss(weekStart(Date.now())), V = S.sys.raidVisto || {}, pops = [];
+  if (B.venceu && !V[B.ws]){ V[B.ws] = 1; pops.push({t:'RAID CONCLUÍDA', big:chefeNome(B.ws) + ' derrotado!', sub:`+${B.R.xp} XP para cada um. MVP: você ${B.mvpE}% × ${100 - B.mvpE}% dupla.${B.cfg.loot ? ' Prêmio liberado: ' + B.cfg.loot : ''}`}); }
+  const ant = addDays(B.ws, -7), A = (S.sys.duoSem || {})[ant] ? raidBoss(ant) : null;
+  if (A && !V[ant]){ V[ant] = 1; pops.push(A.venceu ? {t:'RESUMO DA RAID', big:'Vitória na semana passada', sub:`Você causou ${A.mvpE}% do dano (proporcional à sua meta).`} : {t:'RESUMO DA RAID', big:chefeNome(ant) + ' escapou', sub:`Ficou com ${fmt(A.hp, 0)} HP. Você causou ${A.mvpE}% do dano. Nova chance esta semana!`, warn:true}); }
+  if (pops.length){ S.sys.raidVisto = V; Store.persistLocal(); SYS_Q.push(...pops); if ($('#syspop').hidden) sysPopNext(); }
+}
 function raidHTML(){
-  const R = raid(weekStart(Date.now())), fim = Math.ceil((addDays(R.ws, 7) - Date.now()) / DIA_MS);
-  return `<p class="sys-h" style="margin-top:12px">[ RAID DE CASAL ]</p>
-    ${R.obj.map(o => `<div class="raid"><span>${o.nome}<b>${fmt(o.v, 1)}${o.un} / ${o.alvo}${o.un}</b></span><div class="xpbar"><i style="width:${Math.min(100, o.alvo ? o.v / o.alvo * 100 : 0)}%"></i></div></div>`).join('')}
-    <p class="sys-m">${R.ok ? '✓ Raid concluída! +60 XP para cada um.' : `Somem os dois até domingo (${fim} dia${fim > 1 ? 's' : ''}) para ganhar +60 XP cada.`}</p>`;
+  const B = raidBoss(weekStart(Date.now())), pct = Math.round(B.hp / B.R.hp * 100), fim = Math.ceil((addDays(B.ws, 7) - Date.now()) / DIA_MS);
+  const seg = !B.log.some(l => l.xe || l.xp) || dayKey(Date.now()) === dayKey(B.ws);
+  const par = (DUO.par || LS.get('bb_duo_par', null) || {}).nome || 'Dupla';
+  return `<section class="sysw raidw"><p class="sys-h">[ RAID DE CASAL · ${esc(B.cfg.rank)} ]</p>
+    <h2 class="boss">${esc(chefeNome(B.ws))}</h2>
+    <div class="hpbar"><i style="width:${pct}%"></i><span>${fmt(B.hp, 0)} / ${fmt(B.R.hp, 0)} HP</span></div>
+    <p class="sys-m">${B.venceu ? `✓ Derrotado em ${ddmm(new Date(B.venceu + 'T12:00').getTime())}! +${B.R.xp} XP para cada um.` : `Termina domingo 23:59 (${fim} dia${fim > 1 ? 's' : ''}). Treino: −1.000 HP · dieta (proteína) ou água: −500 HP · os dois no mesmo dia: dano crítico ×2.`}</p>
+    <div class="mvp"><span>Você <b>${fmt(B.dE, 0)}</b></span><div class="mvpbar"><i style="width:${B.mvpE}%"></i></div><span><b>${fmt(B.dP, 0)}</b> ${esc(par)}</span></div>
+    <p class="sys-m" style="text-align:center">MVP (proporcional à meta de cada um): você ${B.mvpE}% × ${100 - B.mvpE}% ${esc(par)}</p>
+    <div class="raidlog">${B.log.slice().reverse().map(l => `<div><span>${DIAS[new Date(l.k + 'T12:00').getDay()].slice(0, 3)} ${l.k.slice(8)}/${l.k.slice(5, 7)}</span><span>${l.xe || l.xp ? `−${fmt(l.xe + l.xp, 0)} HP` : '—'}${l.critT || l.critD ? ' <b class="crit">DANO CRÍTICO DE DUPLA</b>' : ''}${l.regen ? ' <b class="regen">Contra-ataque +' + l.regen + ' HP</b>' : ''}</span></div>`).join('')}</div>
+    <details${seg && !B.venceu ? ' open' : ''}><summary class="sys-m">Dificuldade e baú de recompensa</summary>
+      <div class="rank3">${Object.entries(RAID_RANK).map(([k, v]) => `<button class="btn sm${B.cfg.rank === k ? ' primary' : ''}" data-act="raidRank" data-r="${k}"${seg ? '' : ' disabled'}><b>${k}</b><small>${fmt(v.hp, 0)} HP · +${v.xp} XP</small></button>`).join('')}</div>
+      <p class="sys-m">${esc(B.R.desc)} ${seg ? 'Escolham na segunda (dá para trocar até o primeiro golpe).' : 'A dificuldade fica travada depois do primeiro golpe.'}</p>
+      <p class="sys-h">[ BAÚ DA SEMANA ]</p>
+      <div class="row" style="flex-wrap:nowrap"><input class="input" id="raid-loot" maxlength="80" value="${esc(B.cfg.loot || '')}" placeholder="Prêmio de vocês: jantar livre, filme…" style="flex:1;min-width:0"><button class="btn sm" data-act="raidLoot">Salvar</button></div>
+      <p class="sys-m">Contra-ataque: 2 dias seguidos sem treino nem dieta de nenhum dos dois, o chefe recupera 500 HP.</p></details>
+  </section>`;
 }
 setInterval(() => { if (DUO.cfg() && document.visibilityState === 'visible') duoAtualizar(); }, 120e3);
+/* foto do mural escolhida direto da galeria (não precisa ser uma foto de evolução) */
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'duo-foto-in' || !e.target.files[0]) return;
+  try { const o = {id:'mural' + uid(), ts:Date.now(), pose:'mural', data:await compressImg(e.target.files[0], 360, .7)};
+    LS.set('bb_duo_foto', o); LS.set('bb_duo_foto_on', true); LS.set('bb_duo_foto_fixa', true);
+    toast('Foto do mural atualizada!'); await duoAtualizar(); render(); }
+  catch(err){ toast('Não consegui abrir essa imagem.'); }
+});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DUO.cfg()) duoAtualizar(); });
 /* NOTIFICAÇÕES NO CELULAR (Web Push): funcionam com o app fechado. No iPhone só depois de "Adicionar à Tela de Início". */
 const VAPID_PUB = 'BHxbXokGZ6q5HdTXcdfiyILrwndZuDITJp_AyrI6KIkT9wSUcWze9MjvPgYnnJ23Hnz-_Hk9rM5Hp-p8mfX_n00';
@@ -3422,9 +3471,9 @@ function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push 
 async function duoFoto(){
   if (!LS.get('bb_duo_foto_on', false)) return null;
   if (!FOTOS) await fotosLoad();
-  const fs = (FOTOS || []).slice().sort((a, b) => b.ts - a.ts); if (!fs.length) return null;
+  const fs = (FOTOS || []).slice().sort((a, b) => b.ts - a.ts); if (!fs.length) return LS.get('bb_duo_foto', null);
   const dia = dayKey(fs[0].ts), f = fs.find(x => dayKey(x.ts) === dia && x.pose === 'frente') || fs[0];
-  const c = LS.get('bb_duo_foto', null); if (c && c.id === f.id) return c;
+  const c = LS.get('bb_duo_foto', null); if (c && (c.id === f.id || (LS.get('bb_duo_foto_fixa', false) && c.ts >= f.ts))) return c;
   try { const blob = await (await fetch(f.data)).blob(); const o = {id:f.id, ts:f.ts, pose:f.pose, data:await compressImg(blob, 360, .7)}; LS.set('bb_duo_foto', o); return o; }
   catch(e){ return null; }
 }
@@ -3448,7 +3497,7 @@ function duoCardHTML(p, eu){
   const hoje = p.dia === dayKey(Date.now()), ms = hoje ? p.missoes || [] : [], ok = ms.filter(m => m.ok).length;
   const ft = eu ? (LS.get('bb_duo_foto_on', false) ? LS.get('bb_duo_foto', null) : null) : p.foto;
   const fimg = ft && /^data:image\/jpeg;base64,/.test(ft.data || '') ? `<img class="duo-f" src="${ft.data}" alt="Foto de ${esc(p.nome)}"><small>Foto de ${new Date(ft.ts).toLocaleDateString('pt-BR')}</small>`
-    : `<div class="duo-f vazio">${eu ? 'Ligue "Compartilhar minha foto" na engrenagem → Dupla' : 'Sem foto compartilhada'}</div>`;
+    : `<div class="duo-f vazio">${eu ? 'Toque em "Trocar foto do mural" aqui embaixo' : 'Sem foto compartilhada'}</div>`;
   return `<div class="duo-c${eu ? ' eu' : ''}">${fimg}<small class="sys-h">${eu ? 'VOCÊ' : 'DUPLA'}</small><b>${esc(p.nome)}</b>
     <span>Nível ${p.level} · Rank ${esc(p.rank)}</span>
     <span>${hoje && p.treino ? '✓ Treinou: ' + esc(p.treino) : 'Treino de hoje: pendente'}</span>
@@ -3461,7 +3510,15 @@ function duoHomeHTML(){
   const dd = duoDias(), h = dd.hoje;
   return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div>${duoIncHTML(par)}
     <div class="duo-s"><span><b>🔥 ${dd.streak}</b><small>Duo Streak</small></span><span><b>${h ? h.shared.length : 0}</b><small>missões juntos hoje</small></span><span><b>+${h ? h.xp : 0}</b><small>XP de sinergia hoje</small></span></div>
-    <p class="sys-m">Missão feita pelos dois no mesmo dia: +1 XP extra cada. Treinaram os dois: +10 XP. Dias seguidos em dupla (os dois treinam ou fecham 3+ missões iguais) aumentam o Duo Streak e dão até +7 XP por dia.</p>${raidHTML()}</section>`;
+    <p class="sys-m">Missão feita pelos dois no mesmo dia: +1 XP extra cada. Treinaram os dois: +10 XP. Dias seguidos em dupla (os dois treinam ou fecham 3+ missões iguais) aumentam o Duo Streak e dão até +7 XP por dia.</p></section>`;
+}
+function vCasal(){
+  if (!DUO.cfg()) return `<h1>Casal</h1><section class="sysw"><p class="sys-h">[ MODO CASAL ]</p><h2>Liguem os dois perfis</h2><p class="sys-m">Com a dupla ligada aparecem aqui o mural lado a lado, a Sinergia, o Duo Streak, a Raid semanal e os incentivos.</p></section>${duoHTML()}
+    <button class="btn block" data-act="nav" data-v="fotos">${IC.camera}Fotos de evolução</button>`;
+  setTimeout(raidPops, 600);
+  return `<h1>Casal</h1>${duoHomeHTML()}${raidHTML()}
+    <div class="grid2"><button class="btn" data-act="nav" data-v="fotos">${IC.camera}Fotos de evolução</button><label class="btn">${IC.camera}Trocar foto do mural<input type="file" accept="image/*" id="duo-foto-in" hidden></label></div>
+    ${duoHTML()}`;
 }
 function duoHTML(){
   const c = DUO.cfg();
@@ -3499,7 +3556,7 @@ async function iaServidorLigar(){
 
 /* ---- Mais ---- */
 function vMais(){
-  const tiles = [['mentor','IA · Mentor','Converse, mande fotos e ouça o mentor',IC.spark],['sistema','Sistema','Nível, rank, missões e atributos',IC.trophy],['fotos','Evolução física','Fotos, antes × depois e avaliação',IC.camera],['inventario','Inventário','Seus equipamentos de treino',IC.grid],['fichas','Fichas de treino','Monte e edite suas divisões',IC.list],['evolucaoCorpo','Peso e medidas','Registre e compare datas',IC.chart],
+  const tiles = [['evolucao','Evolução','Gráficos de carga, recordes e medidas',IC.chart],['mentor','IA · Mentor','Converse, mande fotos e ouça o mentor',IC.spark],['sistema','Sistema','Nível, rank, missões e atributos',IC.trophy],['fotos','Evolução física','Fotos, antes × depois e avaliação',IC.camera],['inventario','Inventário','Seus equipamentos de treino',IC.grid],['fichas','Fichas de treino','Monte e edite suas divisões',IC.list],['evolucaoCorpo','Peso e medidas','Registre e compare datas',IC.chart],
     ['biblioteca','Biblioteca','Execução e músculos dos exercícios',IC.book],['config','Perfil e backup','Nome, metas, imagem e backup',IC.gear]];
   return `<h1>Mais</h1><div class="tiles">${tiles.map(([k,t,d,ic]) => `<button class="tile" data-act="mais" data-k="${k}"><span class="tic">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
 }
@@ -3515,7 +3572,7 @@ function homeDiet(){
 /* =========================================================
    RENDER
    ========================================================= */
-const VIEWS = {home:vHome, fichas:vFichas, treino:vTreino, evolucao:vEvo, biblioteca:vBib, dieta:vDieta, mais:vMais, sistema:vSistema, fotos:vFotos, inventario:vInv, mentor:vMentor};
+const VIEWS = {casal:vCasal, home:vHome, fichas:vFichas, treino:vTreino, evolucao:vEvo, biblioteca:vBib, dieta:vDieta, mais:vMais, sistema:vSistema, fotos:vFotos, inventario:vInv, mentor:vMentor};
 function render(){
   if (!VIEWS[S.view]) S.view = 'home';
   document.body.classList.toggle('sys-theme', S.sys.tema !== false);
@@ -3536,8 +3593,8 @@ function refresh(){
 }
 function go(v){ S.view = v; LS.set('bb_view', v); if (v !== 'fichas') S.fichaAberta = null; render(); window.scrollTo(0,0); }
 function drawNav(){
-  const items = [['home','Início',IC.home],['dieta','Dieta',IC.food],['treino','Treinar',IC.db],['evolucao','Evolução',IC.chart],['mais','Mais',IC.grid]];
-  const cur = ['fichas','biblioteca','sistema','fotos','inventario','mentor'].includes(S.view) ? 'mais' : S.view;
+  const items = [['home','Início',IC.home],['dieta','Dieta',IC.food],['treino','Treinar',IC.db],['casal','Casal',IC.heart],['mais','Mais',IC.grid]];
+  const cur = S.view === 'fotos' ? 'casal' : ['fichas','biblioteca','sistema','evolucao','inventario','mentor'].includes(S.view) ? 'mais' : S.view;
   $('#nav').innerHTML = items.map(([k,l,ic]) => k === 'treino'
     ? `<button class="nb go${ATIVO?' live':''}${cur===k?' on':''}" data-act="nav" data-v="${k}" aria-label="${l}"><span class="plate">${ic}</span>${ATIVO?'Em treino':l}</button>`
     : `<button class="nb${cur===k?' on':''}" data-act="nav" data-v="${k}"${cur===k?' aria-current="page"':''}>${ic}${l}</button>`).join('');
@@ -3913,7 +3970,7 @@ const ACTS = {
     LS.set('bb_duo_inc', {id:'in' + uid(), txt, em:Date.now()});
     let ok = false; try { ok = await duoPublicar(); } catch(e){}
     const pu = ok ? await duoNotificar(txt).catch(() => false) : false;
-    const h = $('#duo-home'); if (h) h.outerHTML = duoHomeHTML();
+    render();
     toast(ok ? (pu ? 'Incentivo enviado! Chegou no celular do seu par. 📣' : 'Incentivo enviado! Seu par vê ao abrir o app (as notificações dele ainda estão desligadas). 📣') : 'Sem conexão agora; vai junto na próxima sincronização.'); },
   duoPushTog: async () => {
     if (LS.get('bb_duo_push', false)){ LS.set('bb_duo_push', false); await duoPushCfg(true).catch(() => {}); openSettings(); toast('Notificações desligadas neste celular.'); return; }
@@ -3921,6 +3978,8 @@ const ACTS = {
     const ok = await duoPushInscrever(true).catch(() => false);
     if (!ok){ toast(Notification.permission === 'denied' ? 'Notificações bloqueadas. Libere nas configurações do navegador para este site.' : 'Não consegui ativar agora. Tente de novo.'); return; }
     LS.set('bb_duo_push', true); openSettings(); toast('Pronto! Você vai receber os incentivos no celular. 🔔'); },
+  raidRank: t => { const ws = weekStart(Date.now()), c = raidCfg(ws); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, rank:t.dataset.r, em:Date.now()}}; Store.persistLocal(); render(); toast('Dificuldade da semana: ' + RAID_RANK[t.dataset.r].nome); },
+  raidLoot: () => { const ws = weekStart(Date.now()), c = raidCfg(ws), v = (($('#raid-loot') || {}).value || '').trim().slice(0, 80); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, loot:v, em:Date.now()}}; Store.persistLocal(); render(); toast(v ? 'Baú da semana salvo: ' + v : 'Baú limpo.'); },
   duoFotoTog: async () => { const on = !LS.get('bb_duo_foto_on', false); LS.set('bb_duo_foto_on', on); if (!on) LS.del('bb_duo_foto');
     openSettings(); await duoAtualizar(); toast(on ? 'Sua foto mais recente agora aparece no mural da dupla.' : 'Sua foto saiu do mural.'); },
   duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; duoPushCfg(true).catch(() => {}); LS.del('bb_duo_push'); LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
