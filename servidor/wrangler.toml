@@ -1,0 +1,7 @@
+﻿name = "dynamica-servidor"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "DADOS"
+id = "876757c5e97b44c0ab91e37cfa74c6c9"

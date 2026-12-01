@@ -595,6 +595,10 @@ body.sys-theme #rest #rs-eye{color:#00a8ff;letter-spacing:.14em}
 @keyframes mtBar{from{height:3px}to{height:16px}}
 @keyframes mtMouth{from{d:path("M55 66h10")}to{d:path("M55 66q5 4 10 0")}}
 @keyframes mtEyes{0%,100%{opacity:1}50%{opacity:.7}}
+.vozgrid{display:flex;flex-wrap:wrap;gap:6px}
+.scan-v{width:100%;max-height:46vh;object-fit:cover;border:1px solid #00a8ff;border-radius:6px;background:#000}
+.lemb{display:grid;grid-template-columns:96px 1fr auto;gap:6px;align-items:center}
+.kpis.rel{grid-template-columns:repeat(3,1fr)}
 .voz-st{color:#7fe3ff}.voz-st.err{color:#ff8a95}
 .mentor-head .btn{margin-top:6px}
 .chat{max-height:52vh;min-height:220px;overflow:auto;gap:10px;scroll-behavior:smooth}
@@ -1014,11 +1018,23 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
+/* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
+const PERFIS = {'2uhmkr':'p0511', '1nu5s9e':'p1007', '1h20oau':'p2406', '1f6yu6u':'p0611'};
+const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
+let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
+const lsk = k => PERFIL && !LS_GLOBAL.has(k) ? k + '@' + PERFIL : k;
 const LS = {
-  get(k,d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
-  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  get(k,d){ try{ const v = localStorage.getItem(lsk(k)); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(lsk(k), JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(lsk(k)); }catch(e){} }
 };
+/* dados de antes dos perfis pertencem ao 0511 */
+(function migraPerfil(){
+  try { if (PERFIL !== 'p0511' || localStorage.getItem('bb_data@p0511') != null || localStorage.getItem('bb_data') == null) return;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('bb_') && !k.includes('@') && !LS_GLOBAL.has(k)){ localStorage.setItem(k + '@p0511', localStorage.getItem(k)); localStorage.removeItem(k); }
+  } catch(e){}
+})();
+const FOTO_DB = 'dynamica-fotos' + (PERFIL && PERFIL !== 'p0511' ? '-' + PERFIL : '');
 const fmt = (v, d=1) => (Math.round((+v||0) * 10**d) / 10**d).toLocaleString('pt-BR');
 const e1rm = (kg, reps) => (+kg||0) * (1 + Math.min(+reps||0, 15) / 30);
 function weekStart(ts){ const d = new Date(ts); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return d.getTime(); }
@@ -1063,6 +1079,8 @@ const Store = {
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(()=>{}); } catch(e){}
     const ai = await use('sample');
     if (ai){ this.ai = ai; try{ const lim = await ai.limits(); this.aiImages = !!(lim && lim.images); this.aiTypes = (lim && lim.images && lim.images.mediaTypes) || []; }catch(e){} }
+    else await iaServidorLigar();
+    if (PERFIL && SYNC.cfg()) syncAgora(true);
     refresh();
   },
   loadLocal(){
@@ -1080,7 +1098,7 @@ const Store = {
     const now = Date.now();
     const ok = LS.set(DATA_KEY, {app:'momofit', v:3, salvoEm:now, fichas:S.fichas, sessoes:S.sessoes, bib:S.bib, medidas:S.medidas, perfil:S.perfil, dieta:S.dieta, diario:S.diario, foods:S.foods, sys:S.sys});
     const was = this.ok; this.ok = ok; if (ok) this.lastSave = now;
-    drawSync(true);
+    drawSync(true); if (ok) syncAgendar();
     if (!ok && was) toast('Não consegui salvar neste navegador. Saia da aba anônima ou libere espaço no celular.');
     return ok;
   },
@@ -1240,7 +1258,8 @@ function missoesDia(k){
     {id:'skin', nome:'Skin care: protetor solar + hidratante', auto:false, ok: !!man.skin},
     {id:'dentes', nome:'Escovar os dentes 2x', auto:false, max:2, n:+man.dentes || 0, ok: (+man.dentes || 0) >= 2},
     {id:'creatina', nome:'Creatina 5 g', auto:false, ok: !!man.creatina},
-    {id:'duo', nome:'Duolingo: lição do dia', auto:false, ok: !!man.duo}
+    {id:'duo', nome:'Duolingo: lição do dia', auto:false, ok: !!man.duo},
+    ...(S.sys.missoesCustom || []).map(c => ({id:c.id, nome:c.nome, auto:false, custom:true, ok: !!man[c.id]}))
   ];
 }
 function misRows(ms){
@@ -1398,6 +1417,8 @@ function sysCheck(){
   for (const [id, nome, desc, fn] of TITULOS) if (!tt[id] && fn(tctx)){ tt[id] = Date.now(); tNovo = true; if (seen) pops.push({t:'TÍTULO DESBLOQUEADO', big:`“${nome}”`, sub:`${desc} Equipe o título na janela do Sistema.`}); }
   if (tNovo){ S.sys.titulos = tt; if (!S.sys.titulo || !tt[S.sys.titulo]) S.sys.titulo = Object.keys(tt).sort((a,b) => tt[b]-tt[a])[0]; Store.persistLocal(); }
   if (!seen){ S.sys.seen = now; Store.persistLocal(); return; }
+  const wsRel = weekStart(Date.now()); now.rel = wsRel;
+  if (seen.rel && seen.rel !== wsRel && S.sessoes.some(x => x.ts >= addDays(wsRel, -7) && x.ts < wsRel)) pops.push({t:'RELATÓRIO SEMANAL', big:'Semana concluída', sub:'Seu relatório da semana passada está na janela do Sistema, com as metas da próxima.'});
   if (fad.alerta && seen.fad !== now.fad) pops.push({warn:true, t:'AVISO: Fadiga Acumulada Detectada', big:'Ative o Modo Deload', sub:`${fad.txt} Uma semana com cargas 35% menores recupera o sistema nervoso. Abra a janela do Sistema para ativar.`});
   if (pv.estado === 'disponivel' && seen.pdisp !== now.pdisp) pops.push({t:'PROVA DE PROMOÇÃO LIBERADA', big:`Dungeon: Rank ${RANKS[pv.alvo]}`, sub:'Sua força já alcança o próximo rank. Aceite a prova na janela do Sistema e cumpra as metas em até 7 dias.'});
   if (c.penal && c.penal.desde !== seen.pen) pops.push({warn:true, t:'ALERTA', big:'Penalidade de Estagnação ativada', sub:`Você faltou a um treino programado sem justificativa. No próximo treino, faça pelo menos ${c.penal.req} séries para cumprir a penalidade. Até lá, cada treino rende metade do XP.`});
@@ -2403,7 +2424,7 @@ function openAddFood(rid, preset){
     <div class="field"><label for="fd-txt">Escreva os alimentos e as quantidades</label>
       <textarea class="input" id="fd-txt" placeholder="Ex.: 100g de arroz, 1 concha de feijão, 120g de frango, salada">${esc(preset||'')}</textarea></div>
     <p class="note">Vale grama (30g), unidade (2 ovos), colher, concha, escumadeira, fatia, copo, scoop… Separe por vírgula.</p>
-    <button class="btn primary block" data-act="calcFood" data-r="${esc(rid)}">${IC.spark}Calcular</button>
+    <div class="grid2"><button class="btn primary" data-act="calcFood" data-r="${esc(rid)}">${IC.spark}Calcular</button><button class="btn" data-act="scanAbrir" data-r="${esc(rid)}">${IC.camera}Código de barras</button></div>
     <div id="fd-out"></div>`, () => { if (!preset) setTimeout(() => $('#fd-txt') && $('#fd-txt').focus(), 60); });
   if (!preset) draftApply('food:' + rid);
   if (preset) setTimeout(() => ACTS.calcFood($('[data-act="calcFood"]')), 0);
@@ -2508,18 +2529,23 @@ function vSistema(){
     ${abertas.map(f => `<div class="led"><span>${ddmm(f.ts)}</span><span><b>${esc(DIAS[new Date(f.ts).getDay()])}</b><small>Treino programado não feito</small></span>${ju < 3 ? `<button class="btn sm" data-act="sysJust" data-k="${esc(f.k)}">Justificar</button>` : '<em>sem saldo</em>'}</div>`).join('')}
     <p class="sys-m">${Math.max(0, 3 - ju)} justificativa(s) disponível(is) nos últimos 30 dias.</p></section>` : ''}
   <div class="grid2"><button class="btn" data-act="nav" data-v="fotos">${IC.camera}Evolução física</button><button class="btn" data-act="nav" data-v="inventario">${IC.grid}Inventário</button></div>
+  ${relatorioHTML()}
   ${provaHTML(c)}
   ${titulosHTML()}
   ${fadigaHTML()}
   <section class="sysw"><p class="sys-h">[ MAPA DE RECUPERAÇÃO ]</p>${recMap()}<p class="sys-m">Volume alto (8+ séries efetivas) = 72 h; moderado (4+) = 48 h. Séries em RIR 0 pesam mais.</p></section>
   <section class="sysw"><p class="sys-h">[ MISSÕES DIÁRIAS ]</p>
     ${misRows(ms)}
-    <p class="sys-m">Cada missão: +2 XP. Todas as ${ms.length} no mesmo dia: +5 XP de bônus.</p></section>
+    <p class="sys-m">Cada missão: +2 XP. Todas as ${ms.length} no mesmo dia: +5 XP de bônus.</p>
+    <p class="sys-h">[ SUAS MISSÕES ]</p>
+    ${(S.sys.missoesCustom || []).map(c => `<div class="led"><span>•</span><span><b>${esc(c.nome)}</b></span><button class="icon-btn" data-act="misDel" data-id="${esc(c.id)}" aria-label="Remover ${esc(c.nome)}">${IC.trash}</button></div>`).join('') || '<p class="sys-m">Crie hábitos seus: ler, meditar, alongar, tomar vitamina…</p>'}
+    <div class="row" style="flex-wrap:nowrap"><input class="input" id="mis-novo" maxlength="50" placeholder="Nova missão diária" style="flex:1;min-width:0"><button class="btn sm primary" data-act="misAdd">${IC.plus}Adicionar</button></div></section>
   <section class="sysw"><p class="sys-h">[ RANK DE FORÇA ]</p>
     ${!c.peso ? `<p class="sys-warn">Informe seu peso corporal (abaixo ou em Peso e medidas) para calcular o rank.</p>` : ''}
     ${c.lifts.map(l => `<div class="lift"><span class="rankb sm r${l.rank}">${l.rank}</span><span><b>${esc(l.nome)}</b><small>${l.kg ? `1RM estimada ${fmt(l.kg)} kg · ${fmt(l.ratio,2)}× o peso` : 'sem registro com até 10 reps no último ano'}</small></span><em>${l.prox ? `próximo: ${fmt(l.prox)} kg` : l.rank === 'S' ? 'MÁX' : ''}</em></div>`).join('')}
     <p class="sys-m">Rank pela força: ${RANKS[c.fIdx]} · liberado pelo tempo e disciplina: ${RANKS[c.gIdx]} (${c.semanas} semana${c.semanas===1?'':'s'} de registro, DIS ${c.attr.disciplina}) · confirmado em prova: ${RANKS[c.conf]}. Vale o menor dos três.</p>
     ${c.gIdx < 5 ? `<p class="sys-m">Para liberar o rank ${RANKS[c.gIdx+1]}: ${RANK_GATE[c.gIdx+1][0]} semanas de registro e DIS ${RANK_GATE[c.gIdx+1][1]} ou mais.</p>` : ''}</section>
+  ${lembretesHTML()}
   ${rmHTML()}
   <section class="sysw"><p class="sys-h">[ REGISTRO DE XP ]</p>
     ${c.ledger.slice(0,12).map(e => `<div class="led"><span>${ddmm(e.ts)}</span><span><b>${esc(e.txt)}</b>${(e.det||[]).length?`<small>${esc(e.det.join(' · '))}</small>`:''}</span><em class="${e.tipo==='pen'?'neg':''}">${e.tipo==='pen'?'!':'+'+e.xp}</em></div>`).join('') || '<p class="sys-m">Nenhum XP ainda. Termine um treino para começar.</p>'}</section>
@@ -2660,7 +2686,7 @@ function rmChartHTML(key){
    ========================================================= */
 const FotoDB = {
   db:null,
-  open(){ return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('dynamica-fotos', 1);
+  open(){ return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open(FOTO_DB, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('fotos', {keyPath:'id'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
   async tx(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('fotos', mode), req = fn(t.objectStore('fotos'));
     t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
@@ -2808,7 +2834,7 @@ function falar(txt){ if (!txt) return; SFX.sistema(); setTimeout(() => mentorFal
 const FISH = {
   cfg(){ return LS.get('bb_fish', {}) || {}; },
   set(p){ LS.set('bb_fish', {...this.cfg(), ...p}); },
-  ativo(){ const c = this.cfg(); return c.on !== false && /^https:\/\//.test(c.url || '') && !!c.voz; },
+  ativo(){ return false; }, // Fish Audio removido a pedido do usuário
   audio:null, obj:null, busca:[]
 };
 const WAV_MUDO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
@@ -2871,10 +2897,13 @@ function vozesPT(){
     speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(t); res(pega()); }, {once:true});
   });
 }
+const VOZ_PRESETS = [['sistema','Sistema (grave)',0.55,0.95],['comandante','Comandante',0.75,1],['robo','Robótico',0.25,0.85],['epico','Narrador épico',0.65,0.85],
+  ['sussurro','Sombrio e lento',0.4,0.75],['normal','Natural',1,1],['agil','Rápido',1,1.25],['agudo','Agudo',1.5,1.05]];
+function vozCfg(){ const pr = VOZ_PRESETS.find(x => x[0] === (S.sys.vozPreset || 'sistema')) || VOZ_PRESETS[0]; return {nome:S.sys.vozLocal || '', tom:pr[2], vel:pr[3]}; }
 async function falarLocal(txt){
   if (!('speechSynthesis' in window)) throw {code:'sem_voz'};
-  const vs = await vozesPT();
-  const pref = vs.find(v => /daniel|ricardo|felipe|antonio|male|masculin/i.test(v.name)) || vs.find(v => /BR/i.test(v.lang)) || vs[0];
+  await vozesPT(); const todas = speechSynthesis.getVoices(), vs = todas.filter(v => /^pt/i.test(v.lang)), cfg = vozCfg();
+  const pref = todas.find(v => v.name === cfg.nome) || vs.find(v => /daniel|ricardo|felipe|antonio|male|masculin/i.test(v.name)) || vs.find(v => /BR/i.test(v.lang)) || vs[0];
   const frases = (String(txt).match(/[^.!?;:\n]+[.!?;:]?/g) || [txt]).map(s => s.trim()).filter(Boolean)
     .flatMap(s => s.length > 180 ? s.match(/.{1,180}(\s|$)/g) : [s]);
   speechSynthesis.cancel(); await new Promise(r => setTimeout(r, 80));
@@ -2888,7 +2917,7 @@ async function falarLocal(txt){
     const prox = () => {
       if (acabou) return;
       if (i >= frases.length) return fim(true);
-      const u = new SpeechSynthesisUtterance(frases[i++]); u.lang = 'pt-BR'; u.pitch = 0.55; u.rate = 0.95; u.volume = 1; if (pref) u.voice = pref;
+      const u = new SpeechSynthesisUtterance(frases[i++]); u.lang = (pref && pref.lang) || 'pt-BR'; u.pitch = cfg.tom; u.rate = cfg.vel; u.volume = 1; if (pref) u.voice = pref;
       falarLocal.refs.push(u);
       u.onstart = () => { falou = true; };
       u.onend = prox;
@@ -2966,7 +2995,7 @@ function vMentor(){
       <p class="sys-m">Treino, dieta, recuperação e fotos, usando os seus dados do app.</p>
       <p class="sys-m voz-st${MENTOR.vozSt && MENTOR.vozSt.erro ? ' err' : ''}" id="mt-voz" aria-live="polite">${esc(MENTOR.vozSt ? MENTOR.vozSt.txt : 'Voz pronta')}</p>
       <button class="btn sm" data-act="mentorTestar">🔊 Testar voz</button></div></section>
-    ${sem ? `<p class="sys-warn">A IA só responde quando o app é aberto pelo link do Claude. Fora dele dá para ler a conversa, mas não enviar.</p>` : ''}
+    ${sem ? `<p class="sys-warn">Para o mentor responder, ligue a sincronização na nuvem (engrenagem → Sincronização). Ela ativa a IA grátis do Gemini.</p>` : ''}
     <div class="chat sysw" id="mt-chat" aria-live="polite">${mentorMsgs()}</div>
     <section class="sysw chat-in">${MENTOR.img ? `<div class="chat-att"><img src="${esc(MENTOR.img.thumb)}" alt="Foto anexada"><button class="icon-btn" data-act="mentorTiraFoto" aria-label="Remover foto">${IC.x}</button></div>` : ''}
       <textarea class="input" id="mt-in" rows="2" placeholder="Pergunte ao ${esc(mentorNome())}: treino, dieta ou mande uma foto…"${sem ? ' disabled' : ''}></textarea>
@@ -2978,13 +3007,13 @@ function vMentor(){
       <div class="row"><label class="btn sm" for="mt-av">${IC.camera}Trocar imagem</label><input type="file" id="mt-av" accept="image/*" data-in="mentorAv" hidden>${LS.get('bb_mentor_av', null) ? '<button class="btn sm ghost" data-act="mentorAvReset">Voltar ao padrão</button>' : ''}</div>
       <div class="field"><label for="mt-vz">Voz (quando aberto no Claude)</label><select class="input" id="mt-vz" data-in="mentorVozId">${[['rounded','Grave e encorpada'],['glassy','Cristalina'],['buttery','Suave'],['airy','Leve']].map(([k, l]) => `<option value="${k}"${(S.sys.mentorVozId || 'rounded') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
       <p class="note">Ordem das vozes: Fish Audio (se configurada) → voz do Claude → voz do celular.</p></section>
-    ${fishHTML()}`;
+    ${vozesHTML()}`;
 }
 async function mentorEnviar(){
   if (MENTOR.busy) return;
   const inp = $('#mt-in'), txt = ((inp && inp.value) || '').trim(), img = MENTOR.img;
   if (!txt && !img){ inp && inp.focus(); return; }
-  if (!Store.ai){ toast('A IA só funciona quando o app é aberto pelo link do Claude.'); return; }
+  if (!Store.ai){ toast('Para usar a IA, ligue a sincronização (engrenagem → Sincronização na nuvem).'); return; }
   primeVoz(); // libera o áudio enquanto ainda estamos dentro do toque
   const msg = {r:'user', t:txt || 'Analise esta foto.', foto:img ? img.thumb : null, ts:Date.now()};
   MENTOR.msgs.push(msg); MENTOR.img = null; if (inp) inp.value = '';
@@ -3037,7 +3066,7 @@ async function mentorFalar(txt){
       toast((VOZ_ERROS[c] || VOZ_ERROS.fish_erro) + (e.message ? ' (' + e.message.slice(0, 80) + ')' : '') + ' Usando outra voz.');
     }
   }
-  let motor = MENTOR.tts && !MENTOR.ttsOff ? 'claude' : 'local';
+  let motor = MENTOR.tts && !MENTOR.ttsOff && S.sys.vozMotor !== 'aparelho' ? 'claude' : 'local';
   try {
     if (motor === 'claude'){
       vozStatus('🔊 Falando com a voz do Claude…');
@@ -3073,6 +3102,207 @@ async function mentorFoto(file){
   catch(e){ toast('Não consegui abrir essa imagem.'); }
 }
 
+/* =========================================================
+   LEMBRETES (disparam com o app aberto ou ao abrir, se o horário já passou)
+   ========================================================= */
+const LEMB_PADRAO = [{id:'lb1', hora:'08:00', txt:'Tomar creatina 5 g', mis:'creatina'},{id:'lb2', hora:'08:30', txt:'Passar protetor solar e hidratante', mis:'skin'},
+  {id:'lb3', hora:'18:00', txt:'Hora do treino!', mis:''},{id:'lb4', hora:'22:30', txt:'Escovar os dentes e fazer o Duolingo', mis:'duo'}];
+const lembretes = () => S.sys.lembretes || LEMB_PADRAO;
+function checaLembretes(){
+  if (!S.sys || $('#app').hidden) return;
+  const now = new Date(), hoje = dayKey(Date.now()), hm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const feitos = LS.get('bb_lemb', {}), ms = missoesDia(hoje);
+  for (const l of lembretes()){
+    if (l.off || !l.hora || l.hora > hm || feitos[l.id] === hoje) continue;
+    feitos[l.id] = hoje;
+    const m = l.mis && ms.find(x => x.id === l.mis); if (m && m.ok) continue;
+    const txt = l.txt || 'Lembrete';
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker){
+      navigator.serviceWorker.ready.then(r => r.showNotification('DYNAMICA · Sistema', {body:txt, icon:'icon-192.png', badge:'icon-192.png', tag:l.id})).catch(() => toast('⏰ ' + txt));
+    } else toast('⏰ ' + txt);
+    SFX.sistema();
+  }
+  LS.set('bb_lemb', feitos);
+}
+setInterval(checaLembretes, 60000);
+function lembretesHTML(){
+  const perm = 'Notification' in window ? Notification.permission : 'indisponivel';
+  return `<section class="sysw"><p class="sys-h">[ LEMBRETES ]</p>
+    ${lembretes().map(l => `<div class="lemb"><input class="input" type="time" value="${esc(l.hora)}" data-in="lembHora" data-id="${esc(l.id)}" aria-label="Horário"><input class="input" value="${esc(l.txt)}" data-in="lembTxt" data-id="${esc(l.id)}" maxlength="60" aria-label="Texto do lembrete">
+      <button class="icon-btn" data-act="lembDel" data-id="${esc(l.id)}" aria-label="Remover lembrete">${IC.trash}</button></div>`).join('')}
+    <button class="btn sm" data-act="lembAdd">${IC.plus}Novo lembrete</button>
+    ${perm === 'granted' ? '<p class="sys-m">Notificações ligadas.</p>' : perm === 'indisponivel' ? '<p class="sys-m">Este navegador não mostra notificações; os lembretes aparecem dentro do app.</p>' : '<button class="btn sm primary" data-act="lembPerm">Permitir notificações</button>'}
+    <p class="note">Sem servidor, o celular só avisa com o app aberto ou quando você abre o app depois do horário. No iPhone, instale o app na tela inicial. Lembrete de missão já cumprida não toca.</p></section>`;
+}
+
+/* =========================================================
+   RELATÓRIO SEMANAL
+   ========================================================= */
+function relatorio(ws){
+  const we = addDays(ws, 7), c = sysCalc(), meta = +S.perfil.meta || 4;
+  const ss = S.sessoes.filter(s => s.ts >= ws && s.ts < we);
+  const xp = c.ledger.filter(e => e.ts >= ws && e.ts < we).reduce((a,e) => a + e.xp, 0);
+  const prs = allPRs().filter(p => p.ts >= ws && p.ts < we);
+  const g = {}; REC_GRUPOS.forEach(([n]) => g[n] = 0);
+  for (const s of ss) for (const it of (s.itens||[])){ const inf = getInfo(it.nome); if (!inf) continue;
+    for (const [n, m] of REC_GRUPOS){ const w = inf.primarios.some(x => m.includes(x)) ? 1 : inf.secundarios.some(x => m.includes(x)) ? .5 : 0; g[n] += w * (it.sets||[]).length; } }
+  const pesoAntes = [...S.medidas].reverse().find(r => r.ts < ws && +r.peso), pesoDepois = [...S.medidas].reverse().find(r => r.ts < we && r.ts >= ws && +r.peso);
+  let dDieta = 0, hits = 0, mTodas = 0;
+  for (let t = ws; t < we && t <= Date.now(); t = addDays(t, 1)){ const k = dayKey(t), av = avaliaDia(k); if (av){ dDieta++; hits += av.hits / av.total; }
+    const ms = missoesDia(k); if (ms.length && ms.every(m => m.ok)) mTodas++; }
+  const fracos = Object.entries(g).sort((a,b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
+  return {ws, n:ss.length, meta, xp, prs, g, vol:ss.reduce((a,s) => a + sessVolume(s), 0), pesoAntes, pesoDepois, dDieta, dietaPct:dDieta ? Math.round(hits/dDieta*100) : 0, mTodas, fracos};
+}
+function relatorioHTML(){
+  const atual = weekStart(Date.now()), ws = S.relSem === 'atual' ? atual : addDays(atual, -7), r = relatorio(ws);
+  const metas = [r.n < r.meta ? `Fazer ${r.meta} treinos` : `Manter ${r.meta} treinos`, r.fracos.length ? `Mais volume em ${r.fracos.join(' e ')}` : '', r.dietaPct < 70 ? 'Registrar a dieta todos os dias' : 'Manter a dieta no alvo'].filter(Boolean);
+  return `<section class="sysw"><p class="sys-h">[ RELATÓRIO SEMANAL ]</p>
+    <div class="tabs"><button class="${S.relSem !== 'atual' ? 'on' : ''}" data-act="relSem" data-s="passada">Semana passada</button><button class="${S.relSem === 'atual' ? 'on' : ''}" data-act="relSem" data-s="atual">Esta semana</button></div>
+    <p class="sys-m">${ddmm(ws)} a ${ddmm(addDays(ws, 6))}</p>
+    <div class="kpis rel"><div class="kpi"><span>Treinos</span><b>${r.n}/${r.meta}</b></div><div class="kpi"><span>XP</span><b>+${fmt(r.xp,0)}</b></div><div class="kpi"><span>Recordes</span><b>${r.prs.length}</b></div>
+      <div class="kpi"><span>Volume</span><b>${fmt(r.vol/1000,1)} t</b></div><div class="kpi"><span>Dieta no alvo</span><b>${r.dDieta ? r.dietaPct + '%' : '—'}</b></div><div class="kpi"><span>Dias 100% missões</span><b>${r.mTodas}</b></div></div>
+    ${r.pesoDepois ? `<p class="sys-m">Peso: ${r.pesoAntes ? fmt(r.pesoAntes.peso) + ' → ' : ''}${fmt(r.pesoDepois.peso)} kg${r.pesoAntes ? ' (' + diffTxt(r.pesoAntes.peso, r.pesoDepois.peso, 'kg') + ')' : ''}</p>` : ''}
+    ${r.prs.length ? `<p class="sys-m">Recordes: ${esc(r.prs.slice(0, 5).map(p => p.nome + ' ' + fmt(p.kg) + ' kg').join(' · '))}</p>` : ''}
+    <p class="sys-m">Séries por músculo: ${Object.entries(r.g).map(([n, v]) => `${n} ${fmt(v, 0)}`).join(' · ')}</p>
+    <p class="sys-h">METAS DA PRÓXIMA SEMANA</p>${metas.map(m => `<p class="sys-m">▸ ${esc(m)}</p>`).join('')}</section>`;
+}
+
+function vozesHTML(){
+  const todas = 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
+  if ('speechSynthesis' in window && !todas.length && !vozesHTML.esp){ vozesHTML.esp = true; speechSynthesis.addEventListener('voiceschanged', () => mentorRender(), {once:true}); }
+  const ord = [...todas].sort((a,b) => (/^pt/i.test(b.lang) - /^pt/i.test(a.lang)) || a.name.localeCompare(b.name));
+  const cur = S.sys.vozLocal || '';
+  return `<section class="sysw"><p class="sys-h">[ VOZES DO MENTOR · ${todas.length} NO APARELHO ]</p>
+    <div class="field"><label for="vz-mot">Qual voz usar</label><select class="input" id="vz-mot" data-in="vozMotor"><option value="auto"${S.sys.vozMotor !== 'aparelho' ? ' selected' : ''}>Voz do Claude quando disponível, senão a do aparelho</option><option value="aparelho"${S.sys.vozMotor === 'aparelho' ? ' selected' : ''}>Sempre a voz do aparelho (escolhida abaixo)</option></select></div>
+    <div class="field"><label for="vz-nome">Voz</label><select class="input" id="vz-nome" data-in="vozLocal"><option value="">Automática (melhor voz em português)</option>${ord.map(v => `<option value="${esc(v.name)}"${v.name === cur ? ' selected' : ''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select></div>
+    <p class="sys-h">ESTILO</p><div class="vozgrid">${VOZ_PRESETS.map(([k, l]) => `<button class="btn sm${(S.sys.vozPreset || 'sistema') === k ? ' primary' : ''}" data-act="vozPreset" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+    <button class="btn sm" data-act="mentorTestar">🔊 Ouvir</button>
+    <p class="note">As vozes vêm do próprio celular e mudam de aparelho para aparelho. No Android, instale mais em Configurações → Idioma → Saída de texto para fala; no iPhone, em Ajustes → Acessibilidade → Conteúdo Falado → Vozes.</p></section>`;
+}
+
+/* =========================================================
+   CÓDIGO DE BARRAS (câmera + Open Food Facts)
+   ========================================================= */
+let SCAN = null;
+function scanParar(){ if (SCAN){ clearInterval(SCAN.loop); (SCAN.stream && SCAN.stream.getTracks() || []).forEach(t => t.stop()); SCAN = null; } }
+function scanAbrir(rid){
+  openSheet(`${sheetHead('Código de barras', 'Aponte a câmera para o código da embalagem')}
+    <video id="sc-v" class="scan-v" playsinline muted></video>
+    <p class="sys-m" id="sc-st">Abrindo a câmera…</p>
+    <div class="row" style="flex-wrap:nowrap"><input class="input" id="sc-cod" inputmode="numeric" placeholder="Ou digite os números do código" style="flex:1;min-width:0"><button class="btn sm primary" data-act="scanBuscar" data-r="${esc(rid)}">Buscar</button></div>
+    <div id="sc-out"></div>`, () => { scanIniciar(rid); return scanParar; });
+}
+async function scanIniciar(rid){
+  const st = t => { const e = $('#sc-st'); if (e) e.textContent = t; };
+  if (!('BarcodeDetector' in window)){ st('Este navegador não lê código pela câmera (no iPhone isso é comum). Digite os números abaixo.'); return; }
+  try {
+    const det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}, audio:false});
+    const v = $('#sc-v'); if (!v){ stream.getTracks().forEach(t => t.stop()); return; }
+    v.srcObject = stream; await v.play(); st('Procurando o código…');
+    SCAN = {stream, loop:setInterval(async () => { try { const r = await det.detect(v); if (r && r[0]){ const cod = r[0].rawValue; scanParar(); SFX.serie(); $('#sc-cod').value = cod; scanBuscar(cod, rid); } } catch(e){} }, 350)};
+  } catch(e){ st('Não consegui abrir a câmera. Libere a permissão ou digite os números.'); }
+}
+async function scanBuscar(cod, rid){
+  cod = String(cod || '').replace(/\D/g, ''); const out = $('#sc-out'); if (!out) return;
+  if (cod.length < 8){ toast('Código inválido.'); return; }
+  out.innerHTML = '<p class="sys-m"><span class="spin"></span> Buscando o produto…</p>';
+  try {
+    const j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${cod}.json?fields=product_name,product_name_pt,brands,nutriments,serving_quantity`)).json();
+    const pr = j && j.product, n = pr && pr.nutriments;
+    if (!pr || !n) throw 0;
+    const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+    const kcal = n['energy-kcal_100g'] != null ? num(n['energy-kcal_100g']) : num(n.energy_100g) / 4.184;
+    const nome = ((pr.product_name_pt || pr.product_name || 'Produto ' + cod) + (pr.brands ? ' ' + String(pr.brands).split(',')[0].trim().toUpperCase() : '')).slice(0, 90);
+    const porc = num(pr.serving_quantity);
+    await Store.put('alimentos', 'cb' + cod, {nome, kcal:Math.round(kcal), c:num(n.carbohydrates_100g), p:num(n.proteins_100g), g:num(n.fat_100g), f:num(n.fiber_100g), un:porc > 4 && porc < 1001 ? porc : 0, unl:porc ? 'porção' : '', m:{}});
+    toast('Produto encontrado e salvo nos seus alimentos.');
+    openAddFood(rid, `${porc > 4 && porc < 1001 ? Math.round(porc) : 100}g de ${nome}`);
+  } catch(e){ out.innerHTML = '<p class="sys-warn">Não achei esse código no Open Food Facts. Cadastre o alimento pela embalagem.</p>'; }
+}
+
+/* =========================================================
+   SINCRONIZAÇÃO NA NUVEM + IA GRÁTIS (servidor Cloudflare do app)
+   Os dados vão criptografados (AES-GCM) com a chave de recuperação, que nunca sai do aparelho.
+   ========================================================= */
+const SRV_PADRAO = 'https://dynamica-servidor.dynamica-fitness.workers.dev';
+const srvUrl = () => (LS.get('bb_srv', '') || SRV_PADRAO).replace(/\/+$/, '');
+const SYNC = {id:null, key:null, push:null, ultimo:LS.get('bb_sync_ult', 0), estado:'', cfg(){ return LS.get('bb_sync', null); }};
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+function novaChave(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(20)); let o = ''; r.forEach((x, i) => { o += A[x % A.length]; if (i % 5 === 4 && i < 19) o += '-'; }); return o; }
+async function syncPrep(){
+  const c = SYNC.cfg(); if (!c || !c.chave){ SYNC.id = SYNC.key = null; return false; }
+  const enc = new TextEncoder(), ch = c.chave.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  SYNC.id = hex(await crypto.subtle.digest('SHA-256', enc.encode('dyn-id:' + ch)));
+  SYNC.key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('dyn-key:' + ch)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  return true;
+}
+async function syncCifra(obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, SYNC.key, new TextEncoder().encode(JSON.stringify(obj)))); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out); }
+async function syncDecifra(t){ const u = unb64(t); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, SYNC.key, u.slice(12)))); }
+function syncUne(loc, rem){
+  // une sem perder treinos feitos em aparelhos diferentes; no resto vale o mais recente
+  const novo = (rem.salvoEm || 0) >= (loc.salvoEm || 0) ? rem : loc, out = {...novo};
+  const porId = (a, b) => { const m = new Map(); for (const x of (a || [])) m.set(x.id, x); for (const x of (b || [])) if (!m.has(x.id)) m.set(x.id, x); return [...m.values()]; };
+  out.sessoes = porId(novo.sessoes, novo === rem ? loc.sessoes : rem.sessoes);
+  out.medidas = porId(novo.medidas, novo === rem ? loc.medidas : rem.medidas);
+  out.foods = {...((novo === rem ? loc : rem).foods || {}), ...(novo.foods || {})};
+  out.diario = {...((novo === rem ? loc : rem).diario || {}), ...(novo.diario || {})};
+  return out;
+}
+function syncStatus(t){ SYNC.estado = t; const e = $('#sync-st'); if (e) e.textContent = t; }
+async function syncAgora(silencioso){
+  if (!srvUrl() || !(await syncPrep())) return false;
+  try {
+    syncStatus('Sincronizando…');
+    const r = await fetch(`${srvUrl()}/sync/${SYNC.id}`, {cache:'no-store'});
+    const loc = LS.get(DATA_KEY, null) || {};
+    let final = loc;
+    if (r.ok){ const rem = await syncDecifra((await r.json()).blob);
+      const vazio = !(loc.sessoes || []).length && !(loc.medidas || []).length && !(loc.fichas || []).length;
+      final = syncUne(vazio ? {...loc, salvoEm:0} : loc, rem); }   // aparelho novo/vazio: a nuvem manda
+    else if (r.status !== 404) throw new Error('servidor ' + r.status);
+    final.salvoEm = Math.max(final.salvoEm || 0, loc.salvoEm || 0, Date.now() - 1);
+    if (JSON.stringify(final) !== JSON.stringify(loc)){ LS.set(DATA_KEY, final); Store.loadLocal(); refresh(); }
+    const put = await fetch(`${srvUrl()}/sync/${SYNC.id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({salvoEm:final.salvoEm, blob:await syncCifra(final)})});
+    if (!put.ok) throw new Error('servidor ' + put.status);
+    SYNC.ultimo = Date.now(); LS.set('bb_sync_ult', SYNC.ultimo); syncStatus('Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}));
+    return true;
+  } catch(e){ syncStatus('Sem conexão com a nuvem. Tento de novo depois.'); if (!silencioso) toast('Não consegui sincronizar agora.'); return false; }
+}
+function syncAgendar(){ if (!SYNC.cfg()) return; clearTimeout(SYNC.push); SYNC.push = setTimeout(() => syncAgora(true), 4000); }
+function syncHTML(){
+  const c = SYNC.cfg();
+  return `<div class="card"><b>Sincronização na nuvem</b>
+    ${!srvUrl() ? '<span class="note">O servidor do app ainda não foi configurado.</span>' : c ? `<span class="note" id="sync-st">${esc(SYNC.estado || (SYNC.ultimo ? 'Última sincronização: ' + new Date(SYNC.ultimo).toLocaleString('pt-BR') : 'Ligada'))}</span>
+      <div class="grid2"><button class="btn sm" data-act="syncAgora">Sincronizar agora</button><button class="btn sm ghost" data-act="syncVer">Ver minha chave</button></div><div id="sync-chave"></div>
+      <button class="btn sm ghost" data-act="syncDesliga">Desligar neste aparelho</button>`
+    : `<span class="note">Guarda seus dados (criptografados) na nuvem e liga o mentor IA grátis. Em outro celular, entre com seu código e sua chave de recuperação.</span>
+      <button class="btn sm primary" data-act="syncNova">Ativar e gerar minha chave</button>
+      <div class="row" style="flex-wrap:nowrap"><input class="input" id="sync-in" placeholder="Já tenho uma chave: XXXXX-XXXXX-…" autocapitalize="characters" style="flex:1;min-width:0"><button class="btn sm" data-act="syncEntrar">Entrar</button></div>`}
+    <details><summary class="note">Servidor</summary><input class="input" id="srv-url" data-in="srvUrl" inputmode="url" value="${esc(srvUrl())}" placeholder="https://….workers.dev"></details></div>`;
+}
+async function iaServidorLigar(){
+  if (Store.ai && !Store.ai.servidor) return;
+  if (!srvUrl() || !(await syncPrep())){ if (Store.ai && Store.ai.servidor){ Store.ai = null; Store.aiImages = false; } return; }
+  const call = async (input, opts = {}) => {
+    const turns = typeof input === 'string' ? [{role:'user', content:input}] : input, imgs = [];
+    for (const b of [].concat(opts.images || [])) if (b && b.arrayBuffer) imgs.push({mime:b.type || 'image/jpeg', data:b64(new Uint8Array(await b.arrayBuffer()))});
+    let r; try { r = await fetch(srvUrl() + '/ia', {method:'POST', headers:{'Content-Type':'application/json', 'X-Sync-Id':SYNC.id}, body:JSON.stringify({turns, images:imgs, json:!!opts.json}), signal:opts.signal}); }
+    catch(e){ throw {code:'unknown', message:'Sem conexão com o servidor do mentor.'}; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw {code:r.status === 429 ? 'rate_limited' : 'unknown', message:j.erro || ('Servidor respondeu ' + r.status)};
+    if (opts.onText) opts.onText({text:j.text, delta:j.text});
+    return {text:j.text};
+  };
+  call.json = async (prompt, opts = {}) => { const {text} = await call(prompt + '\nResponda somente com JSON válido, sem texto fora do JSON.', {...opts, json:true});
+    try { return JSON.parse(String(text).replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch(e){ throw {code:'invalid_json'}; } };
+  call.limits = async () => ({images:{maxCount:4, mediaTypes:['image/jpeg','image/png','image/webp']}});
+  call.servidor = true;
+  Store.ai = call; Store.aiImages = true; Store.aiTypes = ['image/jpeg','image/png','image/webp'];
+}
+
 /* ---- Mais ---- */
 function vMais(){
   const tiles = [['mentor','IA · Mentor','Converse, mande fotos e ouça o mentor',IC.spark],['sistema','Sistema','Nível, rank, missões e atributos',IC.trophy],['fotos','Evolução física','Fotos, antes × depois e avaliação',IC.camera],['inventario','Inventário','Seus equipamentos de treino',IC.grid],['fichas','Fichas de treino','Monte e edite suas divisões',IC.list],['evolucaoCorpo','Peso e medidas','Registre e compare datas',IC.chart],
@@ -3097,7 +3327,7 @@ function render(){
   document.body.classList.toggle('sys-theme', S.sys.tema !== false);
   $('#view').innerHTML = VIEWS[S.view]();
   drawNav();
-  clearTimeout(render.st); render.st = setTimeout(sysCheck, 300);
+  clearTimeout(render.st); render.st = setTimeout(() => { sysCheck(); checaLembretes(); }, 300);
 }
 function refresh(){
   if (refresh.p) return; refresh.p = true;
@@ -3136,7 +3366,7 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = fals
 function aiErr(e){
   const c = e && e.code;
   return {not_granted:'Você não liberou a IA para esta página.', rate_limited:'Muitas perguntas seguidas. Espere um minuto e tente de novo.', invalid_json:'A IA respondeu fora do formato. Tente de novo.',
-    refused:'A IA não quis responder a isso.', session_expired:'Sua sessão expirou. Recarregue a página.', no_ai:'A IA só funciona quando o app é aberto pelo link do Claude.', unknown:(e&&e.message)||'Não reconheci esse exercício.',
+    refused:'A IA não quis responder a isso.', session_expired:'Sua sessão expirou. Recarregue a página.', no_ai:'Para usar a IA, ligue a sincronização (engrenagem → Sincronização na nuvem).', unknown:(e&&e.message)||'Não reconheci esse exercício.',
     images_unavailable:'Fotos não estão disponíveis aqui. Cole o texto da ficha.', cancelled:'Cancelado.'}[c] || 'Não consegui falar com a IA agora. Tente de novo.';
 }
 
@@ -3247,7 +3477,7 @@ function openImport(){
     <div class="field"><label for="imp-txt">Texto da ficha</label><textarea class="input" id="imp-txt" placeholder="Treino A - Inferiores&#10;Agachamento livre 4x10&#10;Leg press 3x12 desc 90s&#10;..."></textarea></div>
     ${Store.aiImages?`<div class="field"><label for="imp-img">Foto da ficha (opcional)</label><input class="input" type="file" id="imp-img" accept="${esc(Store.aiTypes.join(','))}"></div>`:''}
     <button class="btn primary block" data-act="impRun"${Store.ai?'':' disabled'}>${IC.spark}Ler ficha</button>
-    ${Store.ai?'':'<p class="note">A IA só funciona quando o app é aberto pelo link do Claude. Você ainda pode criar as fichas manualmente.</p>'}
+    ${Store.ai?'':'<p class="note">Para usar a IA, ligue a sincronização (engrenagem → Sincronização na nuvem). Você ainda pode criar as fichas manualmente.</p>'}
     <div id="imp-out"></div>`);
   draftApply('importar');
 }
@@ -3309,7 +3539,8 @@ function openSettings(){
       <div class="grid2"><button class="btn sm" data-act="exportBk">Fazer backup</button><label class="btn sm ghost" for="st-imp">Restaurar backup</label><input type="file" id="st-imp" accept=".json,application/json" data-in="importBk" hidden></div>
       <div id="bk-area"></div></div>
     ${Store.ai?`<div class="card"><b>IA</b><span class="note">Disponível para pesquisar exercícios e ler fichas.</span></div>`:''}
-    <button class="btn ghost block" data-act="lock">${IC.lock}Bloquear o app</button>
+    ${syncHTML()}
+    <button class="btn ghost block" data-act="lock">${IC.lock}Trocar de perfil / bloquear</button>
     <div class="card" id="rz-area"><b>Começar do zero</b><span class="note">Apaga treinos, recordes, XP, níveis, títulos, medidas, diário de alimentação e fotos deste aparelho, e já carrega o treino híbrido (foco superior) de segunda a sexta.</span>
       <button class="btn danger block" data-act="askZerar">${IC.trash}Zerar tudo e começar do zero</button></div>`);
 }
@@ -3460,8 +3691,30 @@ const ACTS = {
     if (j < 0 || j >= f.exercicios.length) return; [f.exercicios[i], f.exercicios[j]] = [f.exercicios[j], f.exercicios[i]]; await Store.put('fichas', f.id, f);
   },
   sysPopOk: () => sysPopNext(),
+  misAdd: () => { const i = $('#mis-novo'), n = (i && i.value || '').trim().slice(0, 50); if (!n){ i && i.focus(); return; }
+    S.sys.missoesCustom = [...(S.sys.missoesCustom || []), {id:'mc' + uid(), nome:n}]; Store.persistLocal(); toast('Missão criada: +2 XP por dia.'); render(); },
+  syncNova: async () => { const ch = novaChave(); LS.set('bb_sync', {chave:ch}); await syncPrep();
+    const ok = await syncAgora(); if (!ok){ LS.del('bb_sync'); toast('Servidor indisponível. Tente de novo.'); return; }
+    await iaServidorLigar(); openSettings(); ACTS.syncVer(); toast('Sincronização ligada. Anote sua chave!'); },
+  syncEntrar: async () => { const v = (($('#sync-in') || {}).value || '').trim().toUpperCase(); if (v.replace(/[^A-Z0-9]/g, '').length < 16){ toast('Chave incompleta.'); return; }
+    LS.set('bb_sync', {chave:v}); await syncPrep();
+    const r = await fetch(`${srvUrl()}/sync/${SYNC.id}`).catch(() => null);
+    if (!r || !r.ok){ LS.del('bb_sync'); toast(r && r.status === 404 ? 'Não existe nada salvo com essa chave.' : 'Não consegui falar com o servidor.'); return; }
+    try { await syncDecifra((await r.json()).blob); } catch(e){ LS.del('bb_sync'); toast('Chave incorreta.'); return; }
+    await syncAgora(); await iaServidorLigar(); openSettings(); toast('Dados recuperados da nuvem!'); go('home'); },
+  syncAgora: () => syncAgora(),
+  syncVer: () => { const c = SYNC.cfg(), el = $('#sync-chave'); if (c && el) el.innerHTML = `<div class="confirm"><b class="mono">${esc(c.chave)}</b><span class="note">Anote e guarde. Sem ela não dá para recuperar seus dados em outro celular, e ninguém (nem eu) consegue recuperá-la.</span></div>`; },
+  syncDesliga: () => { LS.del('bb_sync'); SYNC.id = SYNC.key = null; if (Store.ai && Store.ai.servidor){ Store.ai = null; Store.aiImages = false; } toast('Sincronização desligada neste aparelho. Seus dados continuam aqui.'); openSettings(); },
+  vozPreset: t => { S.sys.vozPreset = t.dataset.k; Store.persistLocal(); mentorRender(); testarVoz(); },
+  scanAbrir: t => scanAbrir(t.dataset.r),
+  scanBuscar: t => scanBuscar(($('#sc-cod') || {}).value, t.dataset.r),
+  relSem: t => { S.relSem = t.dataset.s; render(); },
+  lembAdd: () => { S.sys.lembretes = [...lembretes(), {id:'lb' + uid(), hora:'12:00', txt:'Novo lembrete', mis:''}]; Store.persistLocal(); render(); },
+  lembDel: t => { S.sys.lembretes = lembretes().filter(l => l.id !== t.dataset.id); Store.persistLocal(); render(); },
+  lembPerm: async () => { try { await Notification.requestPermission(); } catch(e){} render(); },
+  misDel: t => { S.sys.missoesCustom = (S.sys.missoesCustom || []).filter(c => c.id !== t.dataset.id); Store.persistLocal(); render(); },
   mentorEnviar: () => mentorEnviar(),
-  mentorSug: t => { const i = $('#mt-in'); if (i && !i.disabled){ i.value = t.dataset.q; mentorEnviar(); } else toast('A IA só funciona quando o app é aberto pelo link do Claude.'); },
+  mentorSug: t => { const i = $('#mt-in'); if (i && !i.disabled){ i.value = t.dataset.q; mentorEnviar(); } else toast('Para usar a IA, ligue a sincronização (engrenagem → Sincronização na nuvem).'); },
   mentorParar: () => mentorParar(),
   mentorOuvir: t => { const m = MENTOR.msgs[+t.dataset.i]; if (m) { primeVoz(); mentorParar(); mentorFalar(m.t); } },
   mentorTestar: () => testarVoz(),
@@ -3486,7 +3739,7 @@ const ACTS = {
     S.sys = defaultSys(); SYS_Q = []; $('#syspop').hidden = true;
     MODELO_HIBRIDO.forEach((f, o) => { const {dia, ...ficha} = clone(f); S.fichas.push({...ficha, ordem:o}); S.perfil.divisao[dia] = f.id; });
     Store.persistLocal();
-    try { if (FotoDB.db) (await FotoDB.db).close(); FotoDB.db = null; FOTOS = null; indexedDB.deleteDatabase('dynamica-fotos'); } catch(e){}
+    try { if (FotoDB.db) (await FotoDB.db).close(); FotoDB.db = null; FOTOS = null; indexedDB.deleteDatabase(FOTO_DB); } catch(e){}
     closeSheet(); toast('Tudo zerado. Treino híbrido carregado de segunda a sexta. Bom começo, Caçador!'); SFX.sistema(); go('home');
   },
   tip: t => { const box = t.closest('.chartw'); const el = box && box.querySelector('.tipv'); if (el) el.textContent = t.dataset.tip; },
@@ -3742,6 +3995,9 @@ document.addEventListener('change', e => {
   if (k === 'fishUrl'){ const v = t.value.trim().replace(/\/+$/, ''); if (v && !/^https:\/\//.test(v)){ toast('O endereço precisa começar com https://'); return; } FISH.set({url:v}); toast(v ? 'Servidor de voz salvo.' : 'Servidor de voz removido.'); return; }
   if (k === 'fishToken'){ FISH.set({token:t.value.trim()}); toast('Senha do servidor salva neste aparelho.'); return; }
   if (k === 'fishVel'){ FISH.set({vel:t.value}); return; }
+  if (k === 'srvUrl'){ const v = t.value.trim().replace(/\/+$/, ''); if (v && !/^https:\/\//.test(v)){ toast('O endereço precisa começar com https://'); return; } LS.set('bb_srv', v); toast('Servidor salvo.'); return; }
+  if (k === 'vozLocal' || k === 'vozMotor'){ S.sys[k] = t.value; Store.persistLocal(); t.blur(); if (k === 'vozLocal') testarVoz(); return; }
+  if (k === 'lembHora' || k === 'lembTxt'){ S.sys.lembretes = lembretes().map(l => l.id === t.dataset.id ? {...l, [k === 'lembHora' ? 'hora' : 'txt']: t.value.slice(0, 60)} : l); Store.persistLocal(); return; }
   if (k === 'mentorFoto'){ mentorFoto(t.files && t.files[0]); t.value = ''; return; }
   if (k === 'mentorAv'){ const f = t.files && t.files[0]; if (f) compressImg(f, 320, .85).then(d => { if (!LS.set('bb_mentor_av', d)) toast('Imagem grande demais.'); mentorRender(); }).catch(() => toast('Não consegui abrir essa imagem.')); return; }
   if (k === 'mentorNome'){ S.sys.mentorNome = t.value.trim().slice(0, 24); Store.persistLocal(); t.blur(); mentorRender(); return; }
@@ -3765,14 +4021,13 @@ document.addEventListener('keydown', e => {
   if (!$('#lock').hidden){ if (/^\d$/.test(e.key)) pinPress(e.key); else if (e.key === 'Backspace') pinPress('del'); return; }
   if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
   if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'mt-in'){ e.preventDefault(); mentorEnviar(); }
-  if (e.key === 'Enter' && e.target && e.target.id === 'fish-q'){ e.preventDefault(); fishBuscar(); }
+  if (e.key === 'Enter' && e.target && e.target.id === 'mis-novo'){ e.preventDefault(); ACTS.misAdd(); }
 });
 
 /* =========================================================
    BLOQUEIO
    ========================================================= */
 let PIN = '';
-const PIN_HASHES = ['2uhmkr', '1nu5s9e', '1h20oau']; // três códigos da família
 function pinHash(s){ let x = 0x811c9dc5; for (const c of 'momofit:' + s){ x ^= c.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); }
 function drawPin(){ $$('#pin i').forEach((el,i) => el.classList.toggle('on', i < PIN.length)); }
 function pinPress(d){
@@ -3781,7 +4036,10 @@ function pinPress(d){
   if (PIN.length === 4) setTimeout(checkPin, 140);
 }
 function checkPin(){
-  if (PIN_HASHES.includes(pinHash(PIN))){ LS.set('bb_unlocked', true); PIN = ''; drawPin(); unlock(); }
+  const pid = PERFIS[pinHash(PIN)];
+  if (pid){ PIN = ''; drawPin();
+    if (pid !== PERFIL){ localStorage.setItem('bb_perfil', JSON.stringify(pid)); localStorage.setItem('bb_unlocked@' + pid, 'true'); location.reload(); return; }
+    LS.set('bb_unlocked', true); unlock(); }
   else { const p = $('#pin'); p.classList.add('shake'); setTimeout(() => { p.classList.remove('shake'); PIN = ''; drawPin(); $('#lockmsg').textContent = 'Código incorreto. Tente de novo.'; }, 420); }
 }
 function showLock(){ $('#app').hidden = true; $('#rest').hidden = true; $('#lock').hidden = false; }
@@ -3814,12 +4072,12 @@ function buildBgfx(){
   $('#dl-ex').innerHTML = LIB.map(e => `<option value="${esc(e.nome)}"></option>`).join('');
   Store.loadLocal();                                   // carrega tudo que estava salvo no aparelho
   const r = LS.get('bb_rest', null); if (r && r.end > Date.now() - 5000) REST = r; else LS.del('bb_rest');
-  if (LS.get('bb_unlocked', false) === true) unlock(); else showLock();
+  if (PERFIL && LS.get('bb_unlocked', false) === true) unlock(); else showLock();
   drawSync();
   Store.init();
   // outra aba do app mudou algo: recarrega na hora
   window.addEventListener('storage', e => {
-    if (e.key === DATA_KEY){ Store.loadLocal(); refresh(); }
+    if (e.key === lsk(DATA_KEY)){ Store.loadLocal(); refresh(); }
     else if (e.key === 'bb_ativo'){ ATIVO = LS.get('bb_ativo', null); if (S.view === 'treino') render(); }
   });
   // garante a última gravação ao fechar/minimizar

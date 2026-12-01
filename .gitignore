@@ -1,2 +1,5 @@
 index.backup-antes-sistema.html
 *.zip
+.wrangler/
+servidor/.wrangler/
+node_modules/
