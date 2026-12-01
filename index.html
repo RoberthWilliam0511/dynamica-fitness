@@ -632,7 +632,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
   *,*::before,*::after{animation:none!important;transition:none!important}
   #bgfx span{transform:translateX(var(--x,40vw))}
 }
-.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}
+.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo-c{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(var(--s-r1),.35);border-radius:5px;padding:10px;background:rgba(var(--s-r1),.05);min-width:0;font-size:.82rem}.duo-c b{font-size:1rem;color:var(--s-t2);overflow:hidden;text-overflow:ellipsis}.duo-c.eu{border-color:var(--s-a1)}.duo-c.vazio{opacity:.6;justify-content:center}.duo-c small{color:var(--s-t3)}.duo-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.duo-s span{display:flex;flex-direction:column;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:6px 2px}.duo-s b{font-size:1.15rem;color:var(--s-a2)}.duo-s small{font-size:.68rem;color:var(--s-t3)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1361,6 +1361,7 @@ function sysCalc(){
     if (t > hoje - 28*DIA_MS){ mDone += n; mTot += ms.length; }
     if (n) ledger.push({ts:t + 12*3600e3, xp:n*2 + (n === ms.length ? 5 : 0), tipo:'missao', txt:`Missões diárias ${n}/${ms.length}`, todas:n === ms.length});
   }
+  for (const d of duoDias().dias) if (d.xp) ledger.push({ts:d.ts + 13*3600e3, xp:d.xp, tipo:'duo', txt:`Sinergia de Dupla: ${d.shared.length} missão(ões) juntos${d.treino ? ' + treino dos dois' : ''}${d.streak > 1 ? ' · Duo Streak ' + d.streak : ''}`});
   for (const p of (S.sys.provasHist||[])) ledger.push(p.ok ? {ts:p.ts, xp:100, tipo:'prova', txt:`Prova de promoção concluída: Rank ${RANKS[p.alvo]}`} : {ts:p.ts, xp:0, tipo:'pen', txt:`Prova de promoção para Rank ${RANKS[p.alvo]} falhou`});
   const totalXp = ledger.reduce((a,e) => a + e.xp, 0), lvl = levelFrom(totalXp);
   // força: melhor 1RM estimada (até 10 reps) do último ano
@@ -3323,9 +3324,34 @@ async function duoBuscar(){
   if (!r || !r.ok) return null;
   const tudo = await r.json().catch(() => ({}));
   for (const [slot, v] of Object.entries(tudo)) if (slot !== PERFIL){ try { DUO.par = await duoDecifra(v.blob); LS.set('bb_duo_par', DUO.par); } catch(e){} }
+  const p = DUO.par;
+  if (p && p.dia){   // guarda o que o par concluiu em cada dia, para calcular a Sinergia e o Duo Streak
+    const ok = (p.missoes || []).filter(m => m.ok).map(m => m.id).concat(p.treino ? ['treino'] : []).sort();
+    const H = S.sys.duoHist || {}, ant = H[p.dia];
+    if (!ant || ant.join() !== ok.join()){
+      H[p.dia] = ok; const lim = dayKey(Date.now() - 60*DIA_MS); for (const k of Object.keys(H)) if (k < lim) delete H[k];
+      S.sys.duoHist = H; Store.persistLocal(); }
+  }
   return DUO.par;
 }
 async function duoAtualizar(){ if (!DUO.cfg()) return; try { await duoPublicar(); } catch(e){} await duoBuscar(); const el = $('#duo-home'); if (el) el.outerHTML = duoHomeHTML(); }
+/* Sinergia: missões que os dois concluíram no mesmo dia (+1 XP cada) e treino dos dois (+10 XP).
+   Dia "em dupla" = os dois treinaram ou fecharam 3+ missões iguais; dias seguidos formam o Duo Streak (+1 XP por dia de streak, até +7). */
+function duoDias(){
+  const H = S.sys.duoHist || {}, hoje = dayKey(Date.now()), dias = []; let streak = 0, ant = null;
+  for (const k of Object.keys(H).sort()){
+    if (k > hoje) continue;
+    const ts = new Date(k + 'T00:00:00').getTime(), par = new Set(H[k]);
+    const eu = missoesDia(k).filter(m => m.ok).map(m => m.id);
+    if (S.sessoes.some(s => dayKey(s.ts) === k)) eu.push('treino');
+    const shared = eu.filter(id => id !== 'treino' && par.has(id)), treino = eu.includes('treino') && par.has('treino');
+    const junto = treino || shared.length >= 3;
+    streak = junto ? (ant && dayKey(addDays(ts, -1)) === ant ? streak + 1 : 1) : 0; if (junto) ant = k;
+    dias.push({k, ts, shared, treino, junto, streak, xp:shared.length + (treino ? 10 : 0) + (junto ? Math.min(streak, 7) : 0)});
+  }
+  const ult = dias.filter(d => d.junto).pop(), ontem = dayKey(Date.now() - DIA_MS);
+  return {dias, streak: ult && (ult.k === hoje || ult.k === ontem) ? ult.streak : 0, hoje: dias.find(d => d.k === hoje) || null};
+}
 function duoAgendar(){ if (!DUO.cfg()) return; clearTimeout(DUO.push); DUO.push = setTimeout(duoAtualizar, 5000); }
 function duoCardHTML(p, eu){
   if (!p) return `<div class="duo-c vazio"><b>Aguardando</b><small>quando o seu par entrar com o código, aparece aqui</small></div>`;
@@ -3339,7 +3365,10 @@ function duoCardHTML(p, eu){
 function duoHomeHTML(){
   if (!DUO.cfg()) return '<div id="duo-home" hidden></div>';
   const par = DUO.par || LS.get('bb_duo_par', null);
-  return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div></section>`;
+  const dd = duoDias(), h = dd.hoje;
+  return `<section class="sysw" id="duo-home"><p class="sys-h">[ DUPLA ]</p><div class="duo-g">${duoCardHTML(duoResumo(), true)}${duoCardHTML(par, false)}</div>
+    <div class="duo-s"><span><b>🔥 ${dd.streak}</b><small>Duo Streak</small></span><span><b>${h ? h.shared.length : 0}</b><small>missões juntos hoje</small></span><span><b>+${h ? h.xp : 0}</b><small>XP de sinergia hoje</small></span></div>
+    <p class="sys-m">Missão feita pelos dois no mesmo dia: +1 XP extra cada. Treinaram os dois: +10 XP. Dias seguidos em dupla (os dois treinam ou fecham 3+ missões iguais) aumentam o Duo Streak e dão até +7 XP por dia.</p></section>`;
 }
 function duoHTML(){
   const c = DUO.cfg();
