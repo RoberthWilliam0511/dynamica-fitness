@@ -643,6 +643,28 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
 .volg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.volg span{display:flex;gap:5px;align-items:center;font-size:.72rem;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:3px 7px}.volg b{color:var(--s-a2)}.volg .alto{border-color:#ff4d5e}.volg .alto b{color:#ff4d5e}.volg .baixo{border-color:#ffd36b}.volg .baixo b{color:#ffd36b}.wk-tools{margin-bottom:8px}.wk-tools summary{cursor:pointer;list-style:none}.wk-tools .row{gap:6px;align-items:center;font-size:.8rem;margin:6px 0}
 html.roxo{--s-a1:#8a4dff;--s-a2:#b07cff;--s-a3:#6a2cff;--s-a4:#c9a6ff;--s-t1:#d4b8ff;--s-t4:#e0b3ff;--s-r1:138,77,255;--s-r2:176,124,255}html.roxo1{--s-a1:#5a6bff;--s-a2:#7f9bff;--s-a4:#a8b8ff;--s-r1:90,107,255}.avbox{display:flex;justify-content:center}.avsys{width:180px;height:225px}.avsys .aura{animation:avpulse 3s ease-in-out infinite}.avsys .olho{animation:avblink 5s infinite}@keyframes avpulse{50%{opacity:.6}}@keyframes avblink{0%,96%,100%{opacity:1}98%{opacity:.1}}.hpbar.roxa i{background:linear-gradient(90deg,#00a8ff,#8a4dff)}.arco small{color:var(--s-t3);font-size:.7rem}.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.skin{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid rgba(var(--s-r1),.25);border-radius:6px;background:transparent;color:inherit;font-size:.7rem}.skin span{width:34px;height:10px;border-radius:6px 20px 2px 20px}.skin.on{border-color:var(--s-a2);box-shadow:0 0 10px rgba(var(--s-r1),.4)}.skin.lock{opacity:.35}.soldado svg{width:34px;height:34px}.soldado:not(.ok){filter:grayscale(1);opacity:.5}.pop:not(.warn){animation:lvin .6s cubic-bezier(.2,1.4,.4,1)}.pop:not(.warn) h2{animation:lvglow 1.6s ease-out}@keyframes lvin{from{transform:scale(.6);opacity:0}}@keyframes lvglow{0%{text-shadow:0 0 30px var(--s-a2);letter-spacing:.2em}100%{text-shadow:0 0 6px rgba(var(--s-r1),.4)}}
 .ftmp{display:flex;gap:8px;align-items:center;margin:6px 0}.ftmp img{width:56px;height:56px;object-fit:cover;border-radius:6px}.ftmp small{font-size:.7rem;color:var(--s-t3)}
+
+/* V35 visual + tela travada no iPhone */
+*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{overscroll-behavior-x:none;touch-action:pan-y;overflow-wrap:break-word}img,svg,video,canvas{max-width:100%}
+.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:0 0 auto}
+.hero{margin:-4px -4px 10px;border-radius:10px;overflow:hidden;background:radial-gradient(120% 80% at 50% 20%,rgba(var(--s-r1),.25),transparent 70%)}
+.hero-art{height:min(400px,105vw);overflow:hidden;position:relative}.hero-art:after{content:'';position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--s-k1))}
+.hero-fig{position:relative;width:min(100%,380px);margin:0 auto}.hero-img{display:block;width:100%;height:auto;filter:contrast(1.08) saturate(1.1) drop-shadow(0 0 18px rgba(var(--s-r1),.45))}
+.hero-knife{position:absolute;height:auto;transform:rotate(18deg);filter:drop-shadow(0 0 6px rgba(var(--s-r1),.8)) drop-shadow(0 2px 2px #000)}
+.hero-info{padding:0 10px 10px;margin-top:-40px;position:relative;z-index:1}.hero-top{display:flex;align-items:center;gap:10px}.hero-top>div{flex:1;min-width:0}.hero-nome{display:block;font-size:1.25rem;letter-spacing:.04em;text-transform:uppercase;color:var(--s-t2);text-shadow:0 0 10px rgba(var(--s-r1),.6)}.hero-top small{color:var(--s-t3)}
+.hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font:600 .72rem var(--f-mono)}.hero-tags span{border:1px solid rgba(var(--s-r1),.35);border-radius:4px;padding:3px 7px;color:var(--s-t3)}.hero-tags b{color:var(--s-t2)}.hero-btns{gap:6px}
+.pfoto{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:2px solid var(--s-a2);box-shadow:0 0 12px rgba(var(--s-r1),.6);display:inline-block}.pface{background-size:260%;background-position:50% 3%;background-color:#05070c}.pfoto.big{width:96px;height:96px}
+.arsenal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}.kcard{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:10px 6px;border:1px solid var(--rc,rgba(var(--s-r1),.3));border-radius:8px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.07),transparent 65%),#070a12;min-width:0}
+.kcard .kimg{height:130px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.8))}.kcard b{font-size:.86rem}.kcard small{font-size:.66rem;color:var(--s-t3)}.kcard.on{box-shadow:0 0 14px var(--rc);border-width:2px}.kbadge{font:700 .66rem var(--f-mono);color:#00e5a0;border:1px solid #00e5a0;border-radius:4px;padding:3px 8px;margin-top:4px}
+.kimg.silh{filter:brightness(.1) drop-shadow(0 0 2px rgba(var(--s-r1),.95)) drop-shadow(0 0 8px rgba(var(--s-r1),.5))}.kcard.lock{border-style:dashed;opacity:.85}
+.invk{display:flex;align-items:center;gap:12px}.invk .kimg{height:110px;width:auto}.invk>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.bossart{display:flex;justify-content:center;align-items:center;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bc) 45%,transparent),transparent 70%)}.bossart svg{width:100%;height:100%;filter:drop-shadow(0 0 10px var(--bc))}
+.bossart.big{width:170px;height:170px;margin:4px auto}.bossart.mid{width:70px;height:70px;flex:0 0 auto}.bossart.silh svg{filter:brightness(.1) drop-shadow(0 0 2px #b07cff) drop-shadow(0 0 8px #8a4dff)}.bossart.sombra svg{filter:hue-rotate(250deg) saturate(.7) drop-shadow(0 0 10px #8a4dff)}
+.bosscard{border-color:var(--bc);text-align:center}.bossnome{color:var(--bc);text-shadow:0 0 12px var(--bc);margin:4px 0;filter:brightness(1.4)}.hpbar.boss i{background:linear-gradient(90deg,#ff4d5e,#ff9f43)}
+.gate-hp.sysw{display:flex;gap:10px;align-items:center;border-color:var(--bc);padding:8px}.gate-hp>div:last-child{flex:1;min-width:0}
+.soldados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px;border:1px solid rgba(var(--s-r1),.25);border-radius:8px;min-width:0}.scard .bossart{width:96px;height:96px}.scard b{font-size:.8rem}.scard small{font-size:.66rem;color:var(--s-t3)}.scard.ok{border-color:#8a4dff;box-shadow:0 0 10px rgba(138,77,255,.35)}
+.mini{display:block;width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.mini>i{display:block;height:100%;background:#8a4dff}
+.pop .bossart.vit{animation:vitboss 1.2s ease-out}@keyframes vitboss{0%{transform:scale(1.3);filter:brightness(2)}60%{transform:scale(.9) rotate(-4deg)}100%{transform:none}}.vitk{display:flex;justify-content:center}.vitk .kimg{height:150px;width:auto;animation:lvin .7s cubic-bezier(.2,1.4,.4,1)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1033,7 +1055,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '34 · 15/12';
+const APP_VER = '35 · 15/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1154,7 +1176,7 @@ function draftApply(key){
 }
 
 /* Imagem da tela de entrada (escolhida por ela, guardada no aparelho) */
-function avatarHTML(kind){ const a = LS.get('bb_avatar', null); return a ? `<img class="avatar" src="${esc(a)}" alt="Imagem de perfil">` : kind === 'lock' ? `<img class="brandlogo" src="${LOGO_FULL}" alt="DYNAMICA SOLUÇÕES FITNESS">` : mascot(); }
+function avatarHTML(kind){ const a = LS.get('bb_avatar', null); if (LS.get('bb_perfil_modo', null) === 'avatar') return `<span class="pfoto pface big" style="background-image:url(assets/av${LS.get('bb_av_st', 1) || 1}.webp)" role="img" aria-label="Avatar"></span>`; return a ? `<img class="avatar" src="${esc(a)}" alt="Imagem de perfil">` : kind === 'lock' ? `<img class="brandlogo" src="${LOGO_FULL}" alt="DYNAMICA SOLUÇÕES FITNESS">` : mascot(); }
 async function setAvatar(file){
   if (!file || !/^image\//.test(file.type)){ toast('Escolha um arquivo de imagem.'); return; }
   try {
@@ -1603,7 +1625,7 @@ function descansoDe(it, s){
 
 function sysPopNext(){
   const el = $('#syspop'), p = SYS_Q.shift(); if (!p){ el.hidden = true; el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="sysw pop${p.warn?' warn':''}" role="alertdialog" aria-live="assertive"><p class="sys-h">[ SISTEMA ] ${esc(p.t)}</p><h2>${esc(p.big)}</h2><p>${esc(p.sub)}</p><button class="btn primary block" data-act="sysPopOk">OK</button></div>`;
+  el.innerHTML = `<div class="sysw pop${p.warn?' warn':''}" role="alertdialog" aria-live="assertive"><p class="sys-h">[ SISTEMA ] ${esc(p.t)}</p>${p.art || ''}<h2>${esc(p.big)}</h2><p>${esc(p.sub)}</p><button class="btn primary block" data-act="sysPopOk">OK</button></div>`;
   el.hidden = false;
   if (p.warn) SFX.alerta(); else if (/RECORDE/.test(p.t)) SFX.pr(); else SFX.levelUp();
 }
@@ -1664,7 +1686,7 @@ function gateHPHTML(){
   if (!ATIVO) return ''; const f = S.fichas.find(x => x.id === ATIVO.fichaId); const b = gateBoss(f); if (!b) return '';
   const tot = ATIVO.itens.reduce((a, it) => a + it.sets.length, 0), feitas = ATIVO.itens.reduce((a, it) => a + it.sets.filter(x => x.done).length, 0);
   const pct = tot ? Math.round((tot - feitas) / tot * 100) : 100;
-  return `<div class="gate-hp"><span>${esc(b.nome)}</span><div class="hpbar"><i style="width:${pct}%"></i><span>${tot - feitas} / ${tot} HP</span></div></div>`;
+  return `<div class="gate-hp sysw" style="--bc:${b.c1}">${bossArt(b, 'mid')}<div><span>${esc(b.nome)}</span><div class="hpbar boss"><i style="width:${pct}%"></i><span>${tot - feitas} / ${tot} HP</span></div></div></div>`;
 }
 
 /* Daily Quest: janelas de refeição (as refeições do seu Plano, com horário), treino, água, creatina, cafeína e sono */
@@ -1813,9 +1835,17 @@ function sugestaoMeta(){
 /* ===================== V33 · AVATAR, ARSENAL E ARCO DO PESO ===================== */
 const ESTAGIOS = ['Despertar', 'Forja', 'Lâmina', 'Soberano'];
 const SKINS = [
-  {id:'aco', nome:'Aço Bruto', rar:'comum', c1:'#c9d2dc', c2:'#6b7684'}, {id:'noite', nome:'Lâmina da Meia-Noite', rar:'comum', c1:'#4a5d86', c2:'#1a2238'},
-  {id:'carmesim', nome:'Presa Carmesim', rar:'rara', c1:'#ff4d5e', c2:'#7a0f1c'}, {id:'abismo', nome:'Abismo Violeta', rar:'rara', c1:'#b07cff', c2:'#3b1670'},
-  {id:'aurora', nome:'Aurora Boreal', rar:'épica', c1:'#00e5a0', c2:'#0077ff'}, {id:'solar', nome:'Coroa Solar', rar:'lendária', c1:'#ffd36b', c2:'#b36b00'}];
+  {id:'aco', nome:'Aço Puro', rar:'comum', padrao:'Acabamento escovado'},
+  {id:'abismo', nome:'Doppler Abissal', rar:'rara', padrao:'Ondas azul e roxo'},
+  {id:'tempera', nome:'Têmpera Azul', rar:'épica', padrao:'Aço temperado azul'},
+  {id:'solar', nome:'Gravura Dourada', rar:'lendária', padrao:'Arabescos em ouro'}];
+const SKIN_MIG = {noite:'aco', carmesim:'abismo', aurora:'tempera'};
+const DESGASTE = [[.07,'Nova de fábrica'],[.15,'Pouco usada'],[.38,'Testada em campo'],[.45,'Bem desgastada'],[1,'Veterana de guerra']];
+function skinsMeus(){ const m = [...new Set((S.sys.skins || ['aco']).map(x => SKIN_MIG[x] || x).filter(x => SKINS.some(k => k.id === x)))]; if (!m.includes('aco')) m.unshift('aco'); return m; }
+function skinEq(){ const e = SKIN_MIG[S.sys.skin] || S.sys.skin || 'aco'; return skinsMeus().includes(e) ? e : 'aco'; }
+function skinInfo(id){ const I = (S.sys.skinInfo || {})[id]; if (I) return I; let h = 7; for (const ch of id + (S.perfil.nome || '')) h = (h * 31 + ch.charCodeAt(0)) % 100003; return {float:(h % 1000) / 1000 * .5, seed:h % 1000}; }
+const desgasteNome = f => DESGASTE.find(([m]) => f <= m)[1];
+const knifeImg = (id, cls = '') => `<img src="assets/k_${id}.webp" class="kimg ${cls}" alt="Karambit ${esc((SKINS.find(k => k.id === id) || {}).nome || '')}" loading="lazy">`;
 const RAR_PESO = {comum:50, rara:30, 'épica':15, 'lendária':5}, RAR_COR = {comum:'#9fb4c7', rara:'#5cc8ff', 'épica':'#b07cff', 'lendária':'#ffd36b'};
 function arcoPeso(){
   const ms = S.medidas.filter(m => +m.peso).sort((a, b) => a.ts - b.ts), meta = +S.sys.pesoMeta || 80;
@@ -1859,19 +1889,14 @@ function aplicaCor(){
 }
 function avSysHTML(){
   aplicaCor();
-  const st = estagio(), a = arcoPeso(), cx = caixas(), sd = soldados(), meu = S.sys.skins || ['aco'], eq = S.sys.skin || 'aco';
+  const a = arcoPeso();
   const arco = a.prog != null ? `<div class="arco"><div class="between"><small>${fmt(a.ini, 1)} kg</small><b>${fmt(a.atual, 1)} kg</b><small>meta ${fmt(a.meta, 0)} kg</small></div><div class="hpbar roxa"><i style="width:${Math.round(a.prog * 100)}%"></i><span>${Math.round(a.prog * 100)}% do arco · faltam ${fmt(Math.max(0, a.atual - a.meta), 1)} kg</span></div>
-      <p class="sys-m">Estágios: 25% Forja · 60% Lâmina · 95% Soberano. Ritmo saudável: 0,25–1% do peso por semana.</p></div>`
+      <p class="sys-m">Estágios do avatar: 25% Forja · 60% Lâmina · 95% Soberano. Ritmo saudável: 0,25–1% do peso por semana.</p></div>`
     : `<p class="sys-m">Registre seu peso em Evolução para ativar o arco do peso (o avatar evolui com ele). Sem peso, o estágio segue o nível.</p>`;
-  return `<section class="sysw avw"><p class="sys-h">[ AVATAR ] ESTÁGIO ${st} · ${ESTAGIOS[st - 1].toUpperCase()}</p>
-    <div class="avbox">${avatarSVG(st, eq)}</div>${arco}
+  return `<section class="sysw"><p class="sys-h">[ ARCO DO PESO ]</p>${arco}
     <details><summary class="sys-m">Ajustes do arco e da cor</summary><div class="grid2"><div class="field"><label>Peso inicial do arco</label><input class="input" inputmode="decimal" value="${esc(S.sys.pesoIni || a.ini || '')}" data-in="pesoIni"></div><div class="field"><label>Meta do arco (kg)</label><input class="input" inputmode="decimal" value="${esc(S.sys.pesoMeta || 80)}" data-in="pesoMeta"></div></div>
       <div class="field"><label>Cor do Sistema</label><select class="input" data-in="corSys">${[['auto','Automática (azul → roxo ao evoluir)'],['azul','Sempre azul'],['roxo','Sempre roxo']].map(([v, l]) => `<option value="${v}"${(S.sys.corSys || 'auto') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div></details></section>
-  <section class="sysw"><p class="sys-h">[ ARSENAL ] KARAMBIT</p>
-    <div class="skins">${SKINS.map(k => { const tem = meu.includes(k.id); return `<button class="skin${eq === k.id ? ' on' : ''}${tem ? '' : ' lock'}" ${tem ? `data-act="skinEq" data-k="${k.id}"` : 'disabled'}><span style="background:linear-gradient(135deg,${k.c1},${k.c2})"></span><b>${tem ? esc(k.nome) : '???'}</b><small style="color:${RAR_COR[k.rar]}">${k.rar}</small></button>`; }).join('')}</div>
-    <div class="between"><span class="sys-m">Caixas: <b>${cx.disp}</b> disponível(is) · próxima ao fechar a fila (faltam ${cx.prox} treino(s)). O Titã Roxo dá caixa extra.</span>${cx.disp ? '<button class="btn sm primary" data-act="abreCaixa">Abrir caixa</button>' : ''}</div></section>
-  <section class="sysw"><p class="sys-h">[ SOLDADOS DE SOMBRA ] ${sd.filter(x => x.ok).length}/${sd.length}</p>
-    ${sd.map(x => `<div class="led"><span class="soldado${x.ok ? ' ok' : ''}">${chefeSVG({id:x.b.forma, c1:'#3b1670', c2:'#05050a', olho:'#b07cff'})}</span><span><b>${x.ok ? esc(x.nome) : '??? (' + esc(x.b.nome) + ')'}</b><small>${x.ok ? 'Despertado: marcha ao seu lado' : `Derrote ${Math.min(x.n, 3)}/3 vezes para despertar`}</small></span></div>`).join('')}</section>`;
+  ${arsenalHTML()}${soldadosHTML()}`;
 }
 
 
@@ -1895,6 +1920,48 @@ function comprasPlano(){
   for (let d = 0; d < 7; d++) for (const r of S.dieta.refeicoes){ const k = dayKey(addDays(weekStart(Date.now()), d)); for (const i of parseMeal(planoDe(r.id, k))){ if (i.desconhecido) continue; const n = norm(i.nome); soma[n] = soma[n] || {nome:i.nome, g:0}; soma[n].g += +i.g || 0; } }
   return {dias:7, itens:Object.values(soma).sort((a, b) => b.g - a.g)};
 }
+
+
+/* ===================== V35 · VISUAL: HERÓI, ARSENAL, BOSSES ===================== */
+const KNIFE_POS = {1:'left:27%;top:27.5%;width:40%', 2:'left:26%;top:27.5%;width:41%', 3:'left:17%;top:27.5%;width:34%', 4:'left:22%;top:27%;width:28%'};
+function perfilModo(){ return LS.get('bb_perfil_modo', null) || (LS.get('bb_avatar', null) ? 'foto' : 'avatar'); }
+function fotoPerfilHTML(cls = ''){
+  const a = LS.get('bb_avatar', null) || (window.S && S.sys && S.sys.fotoPerfil) || null, st = LS.get('bb_av_st', 1) || 1;
+  return perfilModo() === 'foto' && a ? `<img class="pfoto ${cls}" src="${esc(a)}" alt="Foto do perfil">` : `<span class="pfoto pface ${cls}" style="background-image:url(assets/av${st}.webp)" role="img" aria-label="Avatar"></span>`;
+}
+function heroHTML(c){
+  const st = estagio(), eq = skinEq(), k = SKINS.find(x => x.id === eq), ti = tituloAtual(); LS.set('bb_av_st', st);
+  return `<div class="hero"><div class="hero-art"><div class="hero-fig"><img src="assets/av${st}.webp" alt="Avatar estágio ${st}" class="hero-img"><img src="assets/k_${eq}.webp" alt="" class="hero-knife" style="${KNIFE_POS[st]}"></div></div>
+    <div class="hero-info"><div class="hero-top">${fotoPerfilHTML()}<div><b class="hero-nome">${esc(S.perfil.nome || 'Player')}</b><small>${ti ? '“' + esc(ti) + '”' : 'Sem título equipado'}</small></div><span class="rankb big r${c.rank}">${c.rank}</span></div>
+      <div class="hero-tags"><span>NÍVEL <b>${c.level}</b></span><span>ESTÁGIO <b>${st} · ${ESTAGIOS[st - 1]}</b></span><span style="color:${RAR_COR[k.rar]}">⚔ ${esc(k.nome)}</span></div>
+      <div class="row hero-btns"><label class="btn sm" for="hero-foto">${IC.camera}Foto real</label><input type="file" id="hero-foto" accept="image/*" data-in="heroFoto" hidden><button class="btn sm${perfilModo() === 'avatar' ? ' primary' : ''}" data-act="perfilAvatar">Usar arte do avatar</button></div></div></div>`;
+}
+function arsenalHTML(){
+  const meu = skinsMeus(), eq = skinEq(), cx = caixas();
+  return `<section class="sysw"><p class="sys-h">[ ARSENAL ] KARAMBIT · ${meu.length}/${SKINS.length}</p>
+    <div class="arsenal">${SKINS.map(k => { const tem = meu.includes(k.id), I = skinInfo(k.id);
+      return tem ? `<div class="kcard${eq === k.id ? ' on' : ''}" style="--rc:${RAR_COR[k.rar]}">${knifeImg(k.id)}<b>${esc(k.nome)}</b><small style="color:${RAR_COR[k.rar]}">${k.rar.toUpperCase()}</small>
+          <small>${desgasteNome(I.float)} · float ${I.float.toFixed(3)}</small><small>Padrão: ${esc(k.padrao)} #${I.seed}</small>
+          ${eq === k.id ? '<span class="kbadge">EQUIPADA</span>' : `<button class="btn sm primary" data-act="skinEq" data-k="${k.id}">Equipar</button>`}</div>`
+        : `<div class="kcard lock">${knifeImg(k.id, 'silh')}<b>🔒 Bloqueada</b><small>Obtenha em caixas</small></div>`; }).join('')}</div>
+    <div class="between"><span class="sys-m">Caixas: <b>${cx.disp}</b> · próxima ao fechar a fila (faltam ${cx.prox} treino(s)). O Titã Roxo dá caixa extra.</span>${cx.disp ? '<button class="btn sm primary" data-act="abreCaixa">Abrir caixa</button>' : ''}</div></section>`;
+}
+function bossArt(b, cls = ''){ return `<div class="bossart ${cls}" style="--bc:${b.c1}">${chefeSVG({id:b.forma, c1:b.c1, c2:b.c2, olho:b.olho})}</div>`; }
+function bossCardHTML(){
+  const fi = filaInfo(); if (!fi) return ''; const b = fi.boss, f = fi.ficha, hp = (f.exercicios || []).reduce((a, e) => a + (+e.series || 0), 0);
+  const sd = soldados().find(x => x.tipo === b.tipo), cx = caixas();
+  return `<section class="sysw bosscard" style="--bc:${b.c1}"><p class="sys-h">[ GATE ${fi.pos}/${fi.n} ] BOSS DO DIA</p>
+    ${bossArt(b, 'big')}<h2 class="bossnome">${esc(b.nome)}</h2><p class="sys-m">Treino: <b>${esc(f.nome)}</b> · alvo: ${esc(b.alvo)}</p>
+    <div class="hpbar boss"><i style="width:100%"></i><span>${hp} / ${hp} HP · cada série concluída tira 1</span></div>
+    <p class="sys-m">Recompensa: <b>+${b.xp} XP</b> · caixa em ${cx.prox} treino(s) · soldado de sombra ${Math.min(sd.n, 3)}/3</p>
+    <button class="btn primary block" data-act="start" data-f="${esc(f.id)}">${IC.play}Entrar no gate</button></section>`;
+}
+function soldadosHTML(){
+  const sd = soldados();
+  return `<section class="sysw"><p class="sys-h">[ SOLDADOS DE SOMBRA ] ${sd.filter(x => x.ok).length}/${sd.length}</p><div class="soldados">
+    ${sd.map(x => `<div class="scard${x.ok ? ' ok' : ''}" style="--bc:${x.b.c1}">${bossArt(x.b, x.ok ? 'sombra' : 'silh')}<b>${x.ok ? esc(x.nome) : 'Sombra adormecida'}</b><small>${x.ok ? 'Despertado · marcha ao seu lado' : `${Math.min(x.n, 3)}/3 vitórias no gate de ${esc(gateNomeTipo(x.tipo))}`}</small><i class="mini"><i style="width:${Math.min(x.n, 3) / 3 * 100}%"></i></i></div>`).join('')}</div></section>`;
+}
+function gateNomeTipo(t){ const f = S.fichas.find(x => gateTipo(x) === t); return f ? f.nome : ({push:'Push', pull:'Pull', inf:'Inferiores', sup:'Superiores', inf2:'Inferiores II'})[t]; }
 
 function sugestaoCarga(item){
   const h = histFor(item.key); if (!h.length) return null;
@@ -2013,6 +2080,7 @@ function vHome(){
     if (Date.now() - ult > 7 * DIA_MS) h += `<section class="sysw warn"><p class="sys-h">[ AVISO ] PROGRESSO SEM CÓPIA</p><p class="sys-m">${SYNC.cfg() ? 'A nuvem não sincroniza há mais de 7 dias.' : 'Seus dados estão só neste celular e não há backup recente.'} Proteja seu progresso.</p><div class="grid2"><button class="btn sm primary" data-act="exportBk">Baixar backup (com fotos)</button><button class="btn sm" data-act="mais" data-k="config">Ligar a nuvem</button></div></section>`; }
   if (!Store.ok) h += `<p class="banner">Este navegador não está deixando salvar. Saia da aba anônima para não perder seus dados.</p>`;
   h += dqHTML();
+  if (!S.sessoes.some(x => dayKey(x.ts) === dayKey(Date.now()))) h += bossCardHTML();
   h += `<div class="atalhos">${[['evolucao','Evolução',IC.chart],['mentor','Mentor',IC.spark],['fotos','Fotos',IC.camera],['inventario','Inventário',IC.grid]].map(([v,l,ic]) => `<button class="btn sm" data-act="nav" data-v="${v}">${ic}${l}</button>`).join('')}</div>`;
   if (ATIVO) h += `<button class="resume" data-act="nav" data-v="treino">${IC.play}<span>Treino em andamento: ${esc(ATIVO.fichaNome)}. Toque para continuar.</span></button>`;
   h += sysCard() + cardHoje() + homeMissoes() + homeDiet() + weekCard() + medCard() + statsRow() + prsCard();
@@ -2823,6 +2891,7 @@ function vSistema(){
   const temMed = S.medidas.some(r => +r.peso > 0);
   return `<h1>Sistema</h1>
   <section class="sysw">
+    ${heroHTML(c)}
     <div class="sys-top"><div><p class="sys-h">[ STATUS ]${S.perfil.nome ? ' ' + esc(S.perfil.nome.toUpperCase()) : ''}</p><b class="sys-lv">NÍVEL ${c.level}</b>${tituloAtual() ? `<p class="sys-title">“${esc(tituloAtual())}”</p>` : ''}<p class="sys-m">${fmt(c.totalXp,0)} XP acumulado</p></div>
       <div class="rankwrap"><span class="rankb big r${c.rank}">${c.rank}</span><small>${esc(RANK_NOME[c.rIdx])}</small></div></div>
     ${sysBar(c)}${radar(c.attr)}${sysAttrs(c)}
@@ -2912,7 +2981,7 @@ function titulosCtx(c){
     missoes4:c.ledger.filter(e => e.tipo === 'missao' && e.todas).length, raidS:c.ledger.filter(e => e.tipo === 'raid' && e.rank === 'S').length, provas:(S.sys.provasHist||[]).filter(p => p.ok).length};
 }
 const TITULOS = [
-  ['laminas','Colecionador de Lâminas','Desbloqueie 4 skins da karambit.', x => (S.sys.skins || []).length >= 4],
+  ['laminas','Colecionador de Lâminas','Desbloqueie as 4 skins da karambit.', x => skinsMeus().length >= 4],
   ['general','General das Sombras','Desperte os 5 soldados de sombra.', x => soldados().every(s => s.ok)],
   ['roxo','Matador do Titã Roxo','Derrote o Titã Roxo que Retorna 10 vezes.', x => S.sessoes.filter(s => s.boss && s.boss.tipo === 'inf2' && s.boss.derrotado).length >= 10],
   ['soberano','Soberano','Chegue ao estágio 4 do avatar.', x => estagio() >= 4],
@@ -2961,7 +3030,9 @@ function invHoje(){ const h = S.sys.invHoje; return h && h.k === dayKey(Date.now
 function equipBonus(eq){ return eq.map(x => { const t = EQUIP[x.tipo] || EQUIP.outro; return `<p class="sys-m"><b class="neon">${esc(t[1])}</b> · ${esc(x.nome)}: ${esc(t[2])}</p>`; }).join(''); }
 function vInv(){
   const inv = S.sys.inv || [], hoje = invHoje(), eq = inv.filter(x => hoje.includes(x.id));
+  const ke = SKINS.find(x => x.id === skinEq());
   return `<h1>Inventário</h1>
+  <section class="sysw"><p class="sys-h">[ ARMA EQUIPADA ]</p><div class="invk">${knifeImg(ke.id)}<div><b>${esc(ke.nome)}</b><small style="color:${RAR_COR[ke.rar]}">${ke.rar.toUpperCase()} · ${desgasteNome(skinInfo(ke.id).float)}</small><button class="btn sm" data-act="nav" data-v="sistema">Trocar no Arsenal</button></div></div></section>
   <section class="sysw"><p class="sys-h">[ INVENTÁRIO DO CAÇADOR ]</p><p class="sys-m">Cadastre seus equipamentos e marque os que vai usar hoje. Os bônus são só estéticos: a força de verdade vem do treino.</p>
     ${inv.length ? inv.map(x => { const t = EQUIP[x.tipo] || EQUIP.outro, on = hoje.includes(x.id);
       return `<div class="mis${on?' ok':''}"><button class="mk" data-act="invEq" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="Equipar ${esc(x.nome)} hoje">${on?'✓':''}</button>
@@ -3702,7 +3773,9 @@ const RAID_MULT = {C:1, A:1.6, S:2.5};
 const chefeDe = ws => CHEFES[Math.floor(ws / (7*DIA_MS)) % CHEFES.length];
 const chefeNome = ws => chefeDe(ws).nome;
 /* ilustração "3D" do chefe: sombreamento por gradiente radial, brilho nos olhos e flutuação */
-function chefeSVG(b){
+let CHU = 0;
+function chefeSVG(b){ const u = 'u' + (++CHU); return chefeSVG0(b).replace(/\b(ch[bga])\b/g, '$1' + u); }
+function chefeSVG0(b){
   const E = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${b.olho}" filter="url(#chg)"/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="#fff"/>`;
   const F = {
     golem:`<rect x="52" y="78" width="96" height="78" rx="22" fill="url(#chb)"/><circle cx="44" cy="110" r="24" fill="url(#chb)"/><circle cx="156" cy="110" r="24" fill="url(#chb)"/><rect x="72" y="40" width="56" height="46" rx="14" fill="url(#chb)"/><path d="M80 100l14 12-6 16M120 96l-8 18 10 12" stroke="${b.olho}" stroke-width="2.5" fill="none" filter="url(#chg)"/>${E(88, 62)}${E(112, 62)}`,
@@ -4190,7 +4263,9 @@ async function saveWorkout(){
   const prs = itens.map(it => { const prev = maxKgBefore(it.key); const mk = bestKg(it.sets); return prev > 0 && mk > prev ? {nome:it.nome, kg:mk, prev} : null; }).filter(Boolean);
   const sess = {id:ATIVO.id, ts:ATIVO.inicio, data:new Date(ATIVO.inicio).toISOString(), fichaId:ATIVO.fichaId, fichaNome:ATIVO.fichaNome, duracao:Math.round((Date.now()-ATIVO.inicio)/1000), itens};
   if (ATIVO.deload) sess.deload = true;
-  { const f = S.fichas.find(x => x.id === ATIVO.fichaId), b = gateBoss(f); if (b){ const tot = ATIVO.itens.reduce((a, it) => a + it.sets.length, 0), feitas = ATIVO.itens.reduce((a, it) => a + it.sets.filter(x => x.done).length, 0); sess.boss = {tipo:b.tipo, nome:b.nome, derrotado:tot > 0 && feitas >= tot}; } }
+  { const f = S.fichas.find(x => x.id === ATIVO.fichaId), b = gateBoss(f); if (b){ const tot = ATIVO.itens.reduce((a, it) => a + it.sets.length, 0), feitas = ATIVO.itens.reduce((a, it) => a + it.sets.filter(x => x.done).length, 0); sess.boss = {tipo:b.tipo, nome:b.nome, derrotado:tot > 0 && feitas >= tot};
+    if (sess.boss.derrotado){ const vit = S.sessoes.filter(x => x.boss && x.boss.derrotado && x.boss.tipo === b.tipo).length + 1, cx = caixas();
+      SYS_Q.push({t:'BOSS DERROTADO', big:b.nome, art:bossArt(b, 'big vit'), sub:`+${b.xp} XP de vitória · soldado de sombra ${Math.min(vit, 3)}/3${vit === 3 ? ' — DESPERTOU!' : ''} · próxima caixa em ${Math.max(0, cx.prox - 1) || 'agora'}${cx.prox - 1 ? ' treino(s)' : ''}`}); } } }
   const eqHoje = (S.sys.inv||[]).filter(x => invHoje().includes(x.id)).map(x => x.nome); if (eqHoje.length) sess.equip = eqHoje;
   const c0 = sysCalc();
   ATIVO = null; LS.del('bb_ativo'); stopRest();
@@ -4347,12 +4422,14 @@ const ACTS = {
   semDia: t => { S.semDia = +t.dataset.d; render(); },
   semCopia: t => { const d = +t.dataset.d, src = (S.dieta.semana || {})[d] || {}; if (!confirm(`Copiar o cardápio de ${DOW_NOME[d]} para todos os dias? Os outros dias serão substituídos.`)) return;
     S.dieta.semana = Object.fromEntries([0,1,2,3,4,5,6].map(i => [i, {...src}])); Store.persistLocal(); render(); toast('Cardápio copiado para a semana.'); },
-  skinEq: t => { S.sys.skin = t.dataset.k; Store.persistLocal(); render(); },
+  skinEq: t => { S.sys.skin = t.dataset.k; Store.persistLocal(); render(); toast('Karambit equipada.'); },
+  perfilAvatar: () => { LS.set('bb_perfil_modo', 'avatar'); render(); try { $('#lock-m').innerHTML = avatarHTML('lock'); } catch(e){} toast('Perfil usando a arte do avatar.'); },
   abreCaixa: () => { if (!caixas().disp) return; let tot = SKINS.reduce((a, k) => a + RAR_PESO[k.rar], 0), x = Math.random() * tot, k = SKINS[0];
     for (const sk of SKINS){ x -= RAR_PESO[sk.rar]; if (x <= 0){ k = sk; break; } }
-    const meu = S.sys.skins || ['aco'], dup = meu.includes(k.id); S.sys.skins = dup ? meu : [...meu, k.id]; S.sys.caixaLog = [...(S.sys.caixaLog || []), {ts:Date.now(), skin:k.id, dup}];
+    const meu = skinsMeus(), dup = meu.includes(k.id); S.sys.skins = dup ? meu : [...meu, k.id];
+    if (!dup) S.sys.skinInfo = {...(S.sys.skinInfo || {}), [k.id]:{float:Math.round(Math.random() * 1000) / 1000 * (k.rar === 'lendária' ? .2 : .6), seed:Math.floor(Math.random() * 1000)}}; S.sys.caixaLog = [...(S.sys.caixaLog || []), {ts:Date.now(), skin:k.id, dup}];
     if (!dup) S.sys.skin = k.id; Store.persistLocal(); render();
-    SYS_Q.push({t:'CAIXA ABERTA', big:k.nome, sub:dup ? `Skin ${k.rar} repetida: convertida em +20 XP.` : `Nova skin ${k.rar} da karambit! Já equipada.`}); sysPopNext(); },
+    SYS_Q.push({t:'CAIXA ABERTA', big:k.nome, art:`<div class="vitk">${knifeImg(k.id)}</div>`, sub:dup ? `Skin ${k.rar} repetida: convertida em +20 XP.` : `Nova skin ${k.rar} da karambit! Já equipada.`}); sysPopNext(); },
   repOntem: t => { const k = S.diaSel || dayKey(Date.now()), ont = ((S.diario[diaOntem()] || {}).refeicoes || {})[t.dataset.r] || []; if (!ont.length) return;
     const doc = clone(dayDoc(k)); doc.refeicoes = doc.refeicoes || {}; doc.refeicoes[t.dataset.r] = (doc.refeicoes[t.dataset.r] || []).concat(copiaItens(ont)); saveDay(doc); toast('Refeição de ontem repetida.'); },
   repDia: () => { const k = S.diaSel || dayKey(Date.now()), ont = (S.diario[diaOntem()] || {}).refeicoes || {}; if (!Object.values(ont).some(x => x.length)){ toast('Ontem não tem refeições registradas.'); return; }
@@ -4735,6 +4812,8 @@ Responda SOMENTE com JSON: {"itens":[{"texto":"120g de arroz branco","confianca"
       const ta = $('#fd-txt'); ta.value = (ta.value ? ta.value + ', ' : '') + its.map(i => i.texto).join(', '); ta.focus();
     } catch(e){ box.innerHTML = ''; toast(aiErr(e)); }
     t.value = ''; return; }
+  if (k === 'heroFoto'){ const f = t.files && t.files[0]; if (!f) return; await setAvatar(f); LS.set('bb_perfil_modo', 'foto');
+    try { S.sys.fotoPerfil = await compressImg(f, 160, .7); Store.persistLocal(); } catch(e){} t.value = ''; render(); return; }
   if (k === 'corSys'){ S.sys.corSys = t.value; Store.persistLocal(); render(); return; }
   if (k === 'pesoIni' || k === 'pesoMeta'){ const v = parseFloat(String(t.value).replace(',', '.')); if (v > 30 && v < 300){ S.sys[k] = v; Store.persistLocal(); } return; }
   if (k === 'sysAlertas'){ S.sys.alertas = t.value; Store.persistLocal(); render(); return; }
