@@ -639,6 +639,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
 .xpdet{display:flex;flex-direction:column;gap:2px;font-size:.8rem;color:var(--s-t2);margin:6px 0}.xpdet b{color:var(--s-a2)}
 .atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.atalhos .btn{flex-direction:column;gap:2px;padding:8px 2px;font-size:.72rem}
 .subs{display:flex;flex-direction:column;gap:6px}.subs .btn{justify-content:space-between;text-align:left}.subs small{opacity:.7}
+.dqw .dq{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(var(--s-r1),.12)}.dq i{font-style:normal;text-align:center;color:var(--s-t3)}.dq span{display:flex;flex-direction:column;min-width:0}.dq b{font-size:.86rem}.dq small{font-size:.7rem;color:var(--s-t3)}.dq em{font-style:normal;font-size:.66rem;color:var(--s-t3);text-transform:uppercase}.dq.ok i,.dq.ok em{color:#00e5a0}.dq.breve i,.dq.breve em{color:#ffd36b}.dq.risco i,.dq.risco em{color:#ff4d5e}.dq.risco{background:rgba(255,77,94,.06)}.dq-ritmo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0;font-size:.72rem;color:var(--s-t3);text-align:center}.dq-ritmo b{display:block;color:var(--s-t2);font-size:.86rem}.dq-ritmo .neg{color:#ff4d5e}.dq-rec{border-left:2px solid #ffd36b;padding-left:8px}.gate-hp{margin:0 0 8px}.gate-hp>span{font:700 .78rem var(--f-mono);color:#ffb3b3}.nota5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1029,7 +1030,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '30 · 15/12';
+const APP_VER = '31 · 15/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1352,6 +1353,7 @@ function sysCalc(){
       if (sets >= req){ xp += 20; det.push('Penalidade cumprida +20'); penal = null; }
       else { xp = Math.round(xp * 0.5); det.push(`Penalidade ativa: XP pela metade (eram ${req} séries)`); }
     }
+    if (s.boss && s.boss.derrotado){ const bx = (GATE_BOSS[s.boss.tipo] || {}).xp || 15; xp += bx; det.push(`Boss derrotado: ${s.boss.nome} +${bx}`); }
     recentSets.push(sets);
     ledger.push({ts:s.ts, xp, tipo:'treino', txt:s.fichaNome || 'Treino', det, sid:s.id});
   }
@@ -1373,7 +1375,7 @@ function sysCalc(){
     if (t > hoje - 28*DIA_MS){ mDone += n; mTot += ms.length; }
     if (n) ledger.push({ts:t + 12*3600e3, xp:n*2 + (n === ms.length ? 5 : 0), tipo:'missao', txt:`Missões diárias ${n}/${ms.length}`, todas:n === ms.length});
   }
-  ledger.push(...raidXP());
+  ledger.push(...raidXP(), ...dqXP());
   for (const d of duoDias().dias) if (d.xp) ledger.push({ts:d.ts + 13*3600e3, xp:d.xp, tipo:'duo', txt:`Sinergia de Dupla: ${d.shared.length} missão(ões) juntos${d.treino ? ' + treino dos dois' : ''}${d.streak > 1 ? ' · Duo Streak ' + d.streak : ''}`});
   for (const p of (S.sys.provasHist||[])) ledger.push(p.ok ? {ts:p.ts, xp:100, tipo:'prova', txt:`Prova de promoção concluída: Rank ${RANKS[p.alvo]}`} : {ts:p.ts, xp:0, tipo:'pen', txt:`Prova de promoção para Rank ${RANKS[p.alvo]} falhou`});
   const totalXp = ledger.reduce((a,e) => a + e.xp, 0), lvl = levelFrom(totalXp);
@@ -1620,6 +1622,7 @@ function sugestaoHoje(){
     if (!last) return S.fichas[0];
     const i = S.fichas.findIndex(f=>f.id===last.fichaId); return S.fichas[(i+1) % S.fichas.length];
   };
+  if (S.sys.fila !== false) return {ficha:rot(), motivo:'Próximo gate da fila'};
   if (temDiv){
     const fid = div[dow];
     const f = S.fichas.find(x=>x.id===fid);
@@ -1628,6 +1631,103 @@ function sugestaoHoje(){
   }
   return {ficha:rot(), motivo:'Próxima da sua sequência'};
 }
+
+/* ===================== V31 · SISTEMA DIÁRIO ===================== */
+/* Fila de treinos: cada ficha é um gate com um boss original. O 2º dia de inferiores é o Titã Roxo (bônus maior). */
+const GATE_BOSS = {
+  push:{nome:'Golem Carmesim', alvo:'peito, ombros e tríceps', forma:'golem', c1:'#c0303f', c2:'#3a0a12', olho:'#ffd36b', xp:15},
+  pull:{nome:'Ceifador das Correntes', alvo:'costas, deltoide posterior e bíceps', forma:'lich', c1:'#4a4f63', c2:'#11131a', olho:'#7fe3ff', xp:15},
+  inf:{nome:'Titã da Terra', alvo:'pernas colossais', forma:'tita', c1:'#8a6a3a', c2:'#2a1a10', olho:'#ffbf66', xp:15},
+  sup:{nome:'Guardião de Duas Cabeças', alvo:'peito, costas e ombro', forma:'hidra', c1:'#2f6f8f', c2:'#0b1f2a', olho:'#00e5a0', xp:15},
+  inf2:{nome:'Titã Roxo que Retorna', alvo:'pernas · o ponto fraco real', forma:'tita', c1:'#7b3fc4', c2:'#1e0b33', olho:'#e0b3ff', xp:30}};
+function gateTipo(f){
+  const n = norm(f.nome + ' ' + (f.foco || '')), ordem = ['push', 'pull', 'inf', 'sup', 'inf2'];
+  let t = /push|empurr/.test(n) ? 'push' : /pull|puxa/.test(n) ? 'pull' : /inferior|perna|leg|lower/.test(n) ? 'inf' : /superior|upper/.test(n) ? 'sup' : null;
+  if (!t) t = ordem[Math.max(0, S.fichas.indexOf(f)) % 5];
+  if (t === 'inf'){ const infs = S.fichas.filter(x => /inferior|perna|leg|lower/.test(norm(x.nome + ' ' + (x.foco || '')))); if (infs.length > 1 && infs.indexOf(f) > 0) t = 'inf2'; }
+  return t;
+}
+const gateBoss = f => f ? {tipo:gateTipo(f), ...GATE_BOSS[gateTipo(f)]} : null;
+const gateSVG = b => chefeSVG({id:b.forma, c1:b.c1, c2:b.c2, olho:b.olho});
+function filaInfo(){
+  const sug = sugestaoHoje(); if (!sug || !sug.ficha) return null;
+  const i = S.fichas.indexOf(sug.ficha), n = S.fichas.length;
+  return {ficha:sug.ficha, boss:gateBoss(sug.ficha), pos:i + 1, n, faltam:n - i};
+}
+function gateHPHTML(){
+  if (!ATIVO) return ''; const f = S.fichas.find(x => x.id === ATIVO.fichaId); const b = gateBoss(f); if (!b) return '';
+  const tot = ATIVO.itens.reduce((a, it) => a + it.sets.length, 0), feitas = ATIVO.itens.reduce((a, it) => a + it.sets.filter(x => x.done).length, 0);
+  const pct = tot ? Math.round((tot - feitas) / tot * 100) : 100;
+  return `<div class="gate-hp"><span>${esc(b.nome)}</span><div class="hpbar"><i style="width:${pct}%"></i><span>${tot - feitas} / ${tot} HP</span></div></div>`;
+}
+
+/* Daily Quest: janelas de refeição (as refeições do seu Plano, com horário), treino, água, creatina, cafeína e sono */
+const hm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+const agoraMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const dqCfg = () => ({treino:S.sys.dqTreino || '19:00', dormir:S.sys.dqDormir || '23:15'});
+function dqJanelas(k){
+  const doc = dayDoc(k), hoje = k === dayKey(Date.now()), now = agoraMin();
+  const js = S.dieta.refeicoes.filter(r => hm(r.hora) != null).slice().sort((a, b) => hm(a.hora) - hm(b.hora));
+  return js.map((r, i) => {
+    const it = (doc.refeicoes || {})[r.id] || [], t = sumItems(it), feito = it.length > 0, h = hm(r.hora);
+    const st = feito ? 'ok' : !hoje ? 'risco' : now > h + 90 ? 'risco' : now >= h - 60 ? 'breve' : 'pend';
+    return {id:r.id, nome:r.nome, hora:r.hora, feito, st, p:t.p, kcal:t.kcal, cp:Math.round((+S.dieta.metaP || 0) * (i + 1) / js.length)};
+  });
+}
+function dqDia(k){
+  const js = dqJanelas(k), t = S.diario[k] ? dayTotals(k) : {p:0, kcal:0}, mp = +S.dieta.metaP || 0, mk = +S.dieta.metaKcal || 0;
+  const ms = missoesDia(k), ok = id => !!(ms.find(m => m.id === id) || {}).ok;
+  const sono = (S.sys.sono || {})[k], treinou = S.sessoes.some(x => dayKey(x.ts) === k);
+  const dormiuOk = sono && hm(sono.deitou) != null && (hm(sono.deitou) <= hm(dqCfg().dormir) + 15 || hm(sono.deitou) < 300);
+  const refs = js.filter(j => j.feito).length, protOk = mp > 0 && t.p >= mp * 0.95;
+  const xp = Math.min(refs, 6) * 10 + (protOk ? 10 : 0) + (sono ? 10 : 0) + (dormiuOk ? 10 : 0);
+  const completa = js.length > 0 && refs === js.length && protOk && !!sono;
+  return {js, t, mp, mk, refs, protOk, sono, dormiuOk, treinou, agua:ok('agua'), creat:ok('creatina'), xp:xp + (completa ? 15 : 0), completa};
+}
+function dqXP(){
+  const ini = S.sys.dqInicio; if (!ini) return [];
+  const out = [], hoje = dayStart(Date.now());
+  for (let t = dayStart(ini); t <= hoje; t = addDays(t, 1)){ const k = dayKey(t), d = dqDia(k);
+    if (d.xp) out.push({ts:t + 21*3600e3, xp:d.xp, tipo:'quest', txt:`Daily Quest${d.completa ? ' COMPLETA' : ''}: ${d.refs}/${d.js.length} refeições${d.protOk ? ' · proteína fechada' : ''}${d.sono ? ' · sono registrado' : ''}${d.dormiuOk ? ' no horário' : ''}`}); }
+  return out;
+}
+function dqHTML(){
+  if (!S.sys.dqInicio){ S.sys.dqInicio = Date.now(); setTimeout(() => Store.persistLocal(), 0); }
+  const k = dayKey(Date.now()), d = dqDia(k), now = agoraMin(), cfg = dqCfg(), fi = filaInfo();
+  const ico = {ok:'✓', breve:'⏳', pend:'•', risco:'⚠'}, lbl = {ok:'feito', breve:'em breve', pend:'pendente', risco:'em risco'};
+  const linha = (st, nome, sub, act) => `<div class="dq ${st}"><i>${ico[st]}</i><span><b>${nome}</b><small>${sub}</small></span>${act || `<em>${lbl[st]}</em>`}</div>`;
+  // ritmo de proteína: quanto já deveria ter até agora
+  const passadas = d.js.filter(j => hm(j.hora) <= now), esperado = passadas.length ? passadas[passadas.length - 1].cp : 0, dif = Math.round(d.t.p - esperado);
+  // buraco sem comer (ex.: merenda 15h30 → jantar 22h30)
+  let buraco = null; for (let i = 1; i < d.js.length; i++){ const g = hm(d.js[i].hora) - hm(d.js[i - 1].hora); if (g >= 300) buraco = {de:d.js[i - 1].hora, ate:d.js[i].hora, h:Math.round(g / 6) / 10}; }
+  // protocolo de recuperação: janela perdida ou refeição que estourou
+  const perdidas = d.js.filter(j => j.st === 'risco'), restam = d.js.filter(j => !j.feito && j.st !== 'risco');
+  const estourou = d.mk && d.js.some(j => j.kcal > d.mk / Math.max(1, d.js.length) * 1.6);
+  const restP = Math.max(0, d.mp - d.t.p), restK = Math.max(0, d.mk - d.t.kcal);
+  const caf = (S.sys.cafe || {})[k] || [], cafMg = caf.reduce((a, c) => a + c.mg, 0), noturno = hm(cfg.treino) >= 17 * 60;
+  const treinoSt = d.treinou ? 'ok' : now > hm(cfg.treino) + 120 ? 'risco' : now >= hm(cfg.treino) - 60 ? 'breve' : 'pend';
+  return `<section class="sysw dqw"><p class="sys-h">[ DAILY QUEST ] ${d.completa ? 'COMPLETA ✓' : `+${d.xp} XP até agora`}</p>
+    ${d.js.map(j => linha(j.st, `${esc(j.hora)} · ${esc(j.nome)}`, j.feito ? `${fmt(j.p, 0)} g proteína · ${Math.round(j.kcal)} kcal` : `checkpoint: ${j.cp} g de proteína acumulada`, j.feito ? '' : `<button class="btn sm" data-act="nav" data-v="dieta">Registrar</button>`)).join('') || '<p class="sys-m">Cadastre horários nas refeições do Plano (aba Dieta) para virarem janelas da quest.</p>'}
+    ${fi ? linha(treinoSt, `${esc(cfg.treino)} · Gate: ${esc(fi.ficha.nome)}`, `Boss ${esc(fi.boss.nome)} · gate ${fi.pos} de ${fi.n} da fila`, d.treinou ? '' : `<button class="btn sm primary" data-act="start" data-f="${esc(fi.ficha.id)}">Entrar</button>`) : ''}
+    ${linha(d.agua ? 'ok' : 'pend', 'Água', 'meta do dia', '')}${linha(d.creat ? 'ok' : 'pend', 'Creatina', 'à noite', d.creat ? '' : `<button class="btn sm" data-act="sysMis" data-m="creatina">Tomei</button>`)}
+    ${linha(cafMg ? 'ok' : 'pend', 'Cafeína', cafMg ? caf.map(c => `${c.mg} mg às ${c.hora}`).join(' · ') : 'registre o pré-treino', `<button class="btn sm" data-act="cafe">+ Dose</button>`)}
+    ${linha(d.sono ? 'ok' : now >= hm(cfg.dormir) - 30 ? 'breve' : 'pend', `${esc(cfg.dormir)} · Desligar e dormir`, d.sono ? `deitou ${esc(d.sono.deitou)} · facilidade ${d.sono.facil}/5 · qualidade ${d.sono.qual}/5` : 'registre o sono ao acordar', d.sono ? '' : `<button class="btn sm" data-act="sono">Registrar</button>`)}
+    <div class="dq-ritmo"><span>Proteína <b>${fmt(d.t.p, 0)} / ${d.mp || '–'} g</b></span><span>Calorias <b>${Math.round(d.t.kcal)} / ${d.mk || '–'}</b></span><span class="${dif < -15 ? 'neg' : ''}">${passadas.length ? (dif >= 0 ? `adiantado ${dif} g` : `atrasado ${-dif} g`) : 'dia começando'}</span></div>
+    ${buraco ? `<p class="sys-warn">[ AVISO ] ${buraco.h} h sem comer entre ${esc(buraco.de)} e ${esc(buraco.ate)}. Isso favorece exagerar no jantar. <button class="btn sm" data-act="addPonte">Criar refeição-ponte 17:30</button></p>` : ''}
+    ${(perdidas.length || estourou) && restam.length ? `<p class="sys-m dq-rec">[ SISTEMA ] Protocolo de recuperação: restam ${Math.round(restP)} g de proteína e ${Math.round(restK)} kcal em ${restam.length} refeição(ões) → cerca de <b>${Math.round(restP / restam.length)} g e ${Math.round(restK / restam.length)} kcal cada</b>. Não compense tudo no jantar.</p>` : ''}
+    ${noturno && cafMg > 100 && hm(cfg.treino) >= 18 * 60 ? '<p class="sys-warn">[ AVISO ] Toque de recolher da cafeína: treino à noite com mais de 100 mg pode atrapalhar o sono. Teste meia dose e compare no registro de sono.</p>' : ''}
+    ${cafSonoHTML()}
+    <details><summary class="sys-m">Horários da quest</summary><div class="grid2"><div class="field"><label>Treino</label><input class="input" type="time" value="${esc(cfg.treino)}" data-in="dqTreino"></div><div class="field"><label>Desligar</label><input class="input" type="time" value="${esc(cfg.dormir)}" data-in="dqDormir"></div></div>
+      <p class="sys-m">Horários das refeições: aba Dieta → Plano. XP: 10 por refeição registrada, +10 proteína fechada, +10 sono registrado, +10 dormir no horário, +15 quest completa.</p></details></section>`;
+}
+function cafSonoHTML(){
+  const so = S.sys.sono || {}, cf = S.sys.cafe || {}, g = {meia:[], cheia:[]};
+  for (const [k, v] of Object.entries(so)){ const ant = dayKey(addDays(new Date(k + 'T12:00').getTime(), -1)), mg = (cf[ant] || []).reduce((a, c) => a + c.mg, 0); if (!mg) continue; (mg <= 100 ? g.meia : g.cheia).push(v); }
+  if (g.meia.length < 2 || g.cheia.length < 2) return '';
+  const m = (a, f) => fmt(a.reduce((x, y) => x + (+y[f] || 0), 0) / a.length, 1);
+  return `<p class="sys-m">[ ANÁLISE ] Meia dose (${g.meia.length} noites): pegar no sono ${m(g.meia, 'facil')}/5 · rendimento ${m(g.meia, 'rend')}/5. Dose cheia (${g.cheia.length}): ${m(g.cheia, 'facil')}/5 · ${m(g.cheia, 'rend')}/5.</p>`;
+}
+
 function sugestaoCarga(item){
   const h = histFor(item.key); if (!h.length) return null;
   const last = h[h.length-1]; const sets = last.sets.filter(s => (+s.kg||0) > 0 && (+s.reps||0) > 0);
@@ -1738,6 +1838,7 @@ function vHome(){
   { const ult = Math.max(LS.get('bb_backup_em', 0), SYNC.cfg() ? SYNC.ultimo || 0 : 0);
     if (Date.now() - ult > 7 * DIA_MS) h += `<section class="sysw warn"><p class="sys-h">[ AVISO ] PROGRESSO SEM CÓPIA</p><p class="sys-m">${SYNC.cfg() ? 'A nuvem não sincroniza há mais de 7 dias.' : 'Seus dados estão só neste celular e não há backup recente.'} Proteja seu progresso.</p><div class="grid2"><button class="btn sm primary" data-act="exportBk">Baixar backup (com fotos)</button><button class="btn sm" data-act="mais" data-k="config">Ligar a nuvem</button></div></section>`; }
   if (!Store.ok) h += `<p class="banner">Este navegador não está deixando salvar. Saia da aba anônima para não perder seus dados.</p>`;
+  h += dqHTML();
   h += `<div class="atalhos">${[['evolucao','Evolução',IC.chart],['mentor','Mentor',IC.spark],['fotos','Fotos',IC.camera],['inventario','Inventário',IC.grid]].map(([v,l,ic]) => `<button class="btn sm" data-act="nav" data-v="${v}">${ic}${l}</button>`).join('')}</div>`;
   if (ATIVO) h += `<button class="resume" data-act="nav" data-v="treino">${IC.play}<span>Treino em andamento: ${esc(ATIVO.fichaNome)}. Toque para continuar.</span></button>`;
   h += sysCard() + cardHoje() + homeMissoes() + homeDiet() + weekCard() + medCard() + statsRow() + prsCard();
@@ -1922,7 +2023,7 @@ function vTreino(){
       <span class="fm"><strong>${esc(f.nome)} ${f.id===sid?'<span class="chip acc">sugerido</span>':''}</strong><span>${esc(f.foco||'')}</span><span class="mono" style="font-size:.74rem">${(f.exercicios||[]).length} exercícios · ~${fichaMin(f)} min</span></span>${IC.play.replace('<svg','<svg class="chev"')}</button>`).join('');
   }
   const {done, total} = progresso();
-  return `<div class="wk-head"><div class="between"><div><p class="eyebrow">Treinando</p><h2>${esc(ATIVO.fichaNome)}</h2></div><span class="clock" id="elapsed">${hhmmss((Date.now()-ATIVO.inicio)/1000)}</span></div>
+  return `${gateHPHTML()}<div class="wk-head"><div class="between"><div><p class="eyebrow">Treinando</p><h2>${esc(ATIVO.fichaNome)}</h2></div><span class="clock" id="elapsed">${hhmmss((Date.now()-ATIVO.inicio)/1000)}</span></div>
     <div class="prog"><i id="progbar" style="width:${total?done/total*100:0}%"></i></div>
     <div class="between"><span class="mono muted" style="font-size:.76rem" id="progtxt">${done}/${total} séries</span><button class="btn sm primary" data-act="finish">${IC.check}Finalizar</button></div></div>
   ${(() => { const eq = (S.sys.inv||[]).filter(x => invHoje().includes(x.id));
@@ -3901,6 +4002,7 @@ async function saveWorkout(){
   const prs = itens.map(it => { const prev = maxKgBefore(it.key); const mk = bestKg(it.sets); return prev > 0 && mk > prev ? {nome:it.nome, kg:mk, prev} : null; }).filter(Boolean);
   const sess = {id:ATIVO.id, ts:ATIVO.inicio, data:new Date(ATIVO.inicio).toISOString(), fichaId:ATIVO.fichaId, fichaNome:ATIVO.fichaNome, duracao:Math.round((Date.now()-ATIVO.inicio)/1000), itens};
   if (ATIVO.deload) sess.deload = true;
+  { const f = S.fichas.find(x => x.id === ATIVO.fichaId), b = gateBoss(f); if (b){ const tot = ATIVO.itens.reduce((a, it) => a + it.sets.length, 0), feitas = ATIVO.itens.reduce((a, it) => a + it.sets.filter(x => x.done).length, 0); sess.boss = {tipo:b.tipo, nome:b.nome, derrotado:tot > 0 && feitas >= tot}; } }
   const eqHoje = (S.sys.inv||[]).filter(x => invHoje().includes(x.id)).map(x => x.nome); if (eqHoje.length) sess.equip = eqHoje;
   const c0 = sysCalc();
   ATIVO = null; LS.del('bb_ativo'); stopRest();
@@ -4054,6 +4156,21 @@ const ACTS = {
     const ok = await duoPushInscrever(true).catch(() => false);
     if (!ok){ toast(Notification.permission === 'denied' ? 'Notificações bloqueadas. Libere nas configurações do navegador para este site.' : 'Não consegui ativar agora. Tente de novo.'); return; }
     LS.set('bb_duo_push', true); openSettings(); toast('Pronto! Você vai receber os incentivos no celular. 🔔'); },
+  addPonte: () => { if (S.dieta.refeicoes.some(r => /ponte/i.test(r.nome))){ toast('Você já tem uma refeição-ponte no Plano.'); return; }
+    S.dieta.refeicoes = [...S.dieta.refeicoes, {id:'r' + uid(), nome:'Refeição-ponte (antes da faculdade)', hora:'17:30', plano:''}]; Store.persistLocal(); render(); toast('Refeição-ponte criada às 17:30. Ajuste o horário na aba Dieta → Plano.'); },
+  cafe: () => openSheet(`${sheetHead('Cafeína', 'Registro de hoje')}<p class="muted">Seu pré-treino tem 200 mg. Treino à noite: teste meia dose (100 mg) e compare o sono.</p>
+    <div class="grid2"><button class="btn" data-act="cafeAdd" data-mg="100">Meia dose · 100 mg</button><button class="btn" data-act="cafeAdd" data-mg="200">Dose cheia · 200 mg</button></div>
+    <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="input" id="cafe-mg" inputmode="numeric" placeholder="Outra dose (mg)" style="flex:1;min-width:0"><button class="btn primary" data-act="cafeAdd" data-mg="">Salvar</button></div>`),
+  cafeAdd: t => { const mg = +(t.dataset.mg || ($('#cafe-mg') || {}).value || 0); if (!(mg > 0)){ toast('Informe a dose em mg.'); return; }
+    const k = dayKey(Date.now()), d = new Date(), C = {...(S.sys.cafe || {})}; C[k] = [...(C[k] || []), {mg, hora:String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')}];
+    S.sys.cafe = C; Store.persistLocal(); closeSheet(); render(); toast(`Cafeína registrada: ${mg} mg.`); },
+  sono: () => openSheet(`${sheetHead('Registro de sono', 'Como foi a noite')}
+    <div class="field"><label for="so-d">Que horas você deitou?</label><input class="input" id="so-d" type="time" value="${esc(dqCfg().dormir)}"></div>
+    ${[['so-f', 'Facilidade para pegar no sono'], ['so-q', 'Qualidade ao acordar'], ['so-r', 'Rendimento no treino de ontem (se treinou)']].map(([id, l]) => `<div class="field"><label>${l}</label><div class="nota5" id="${id}">${[1,2,3,4,5].map(n => `<button class="btn sm${n === 3 ? ' primary' : ''}" data-act="nota5" data-g="${id}" data-n="${n}">${n}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn primary block" data-act="sonoOk">Salvar</button>`),
+  nota5: t => { $$('#' + t.dataset.g + ' .btn').forEach(b => b.classList.toggle('primary', b === t)); },
+  sonoOk: () => { const v = id => +(($('#' + id + ' .btn.primary') || {}).textContent || 3), k = dayKey(Date.now());
+    S.sys.sono = {...(S.sys.sono || {}), [k]:{deitou:($('#so-d') || {}).value || '', facil:v('so-f'), qual:v('so-q'), rend:v('so-r')}}; Store.persistLocal(); closeSheet(); render(); toast('Sono registrado. +10 XP na Daily Quest.'); },
   raidRank: t => { const ws = weekStart(Date.now()), c = raidCfg(ws); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, rank:t.dataset.r, em:Date.now()}}; Store.persistLocal(); render(); toast('Dificuldade da semana: ' + RAID_RANK[t.dataset.r].nome); },
   raidLoot: () => { const ws = weekStart(Date.now()), c = raidCfg(ws), v = (($('#raid-loot') || {}).value || '').trim().slice(0, 80); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, loot:v, em:Date.now()}}; Store.persistLocal(); render(); toast(v ? 'Baú da semana salvo: ' + v : 'Baú limpo.'); },
   duoFotoTog: async () => { const on = !LS.get('bb_duo_foto_on', false); LS.set('bb_duo_foto_on', on); if (!on) LS.del('bb_duo_foto');
@@ -4366,6 +4483,7 @@ document.addEventListener('change', e => {
   if (k === 'mentorVozId'){ S.sys.mentorVozId = t.value; Store.persistLocal(); t.blur(); return; }
   if (k === 'sysSom'){ S.sys.som = t.checked; Store.persistLocal(); if (t.checked) SFX.serie(); return; }
   if (k === 'fcA' || k === 'fcB'){ FCMP[k === 'fcA' ? 'a' : 'b'] = t.value; t.blur(); render(); return; }
+  if (k === 'dqTreino' || k === 'dqDormir'){ if (t.value){ S.sys[k] = t.value; Store.persistLocal(); } return; }
   if (k === 'lockModo'){ LS.set('bb_lock', t.value); toast('Bloqueio automático atualizado.'); return; }
   if (k === 'sysDescModo'){ S.sys.descModo = t.value; Store.persistLocal(); t.blur(); render(); return; }
   if (k === 'sysDescComp' || k === 'sysDescIso'){ const v = Math.min(600, Math.max(15, parseInt(t.value) || (k === 'sysDescComp' ? 150 : 75))); S.sys[k === 'sysDescComp' ? 'descComp' : 'descIso'] = v; Store.persistLocal(); t.blur(); render(); return; }
