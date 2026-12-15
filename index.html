@@ -345,7 +345,7 @@ textarea.input{min-height:120px;resize:vertical}
 .sug{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);padding:8px 10px;border-radius:12px}
 .sug svg{width:16px;height:16px;color:var(--accent);flex:none;margin-top:2px}
 .sets{display:flex;flex-direction:column;gap:6px}
-.set-h,.set-r{display:grid;grid-template-columns:34px 1fr 1fr 48px;gap:8px;align-items:center}
+.set-h,.set-r{display:grid;grid-template-columns:42px 1fr 1fr 48px;gap:8px;align-items:center}
 .set-h{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:0 2px}
 .set-r .sn{font-family:var(--f-mono);font-weight:700;text-align:center;color:var(--muted);position:relative}
 .set-r input{width:100%;text-align:center;font-family:var(--f-mono);font-weight:700;font-size:17px;background:var(--bg);border:1px solid var(--line);border-radius:11px;min-height:44px;padding:6px}
@@ -521,7 +521,7 @@ body.sys-theme{--bg:var(--s-k1);--bg2:var(--s-k2);--bg3:var(--s-k3);--line:var(-
 #syspop .pop h2{font-size:1.6rem;text-shadow:0 0 14px rgba(var(--s-r1),.7)}
 @keyframes sysin{from{transform:scale(.92);opacity:0}}
 /* treino: RIR, modo sombra */
-.set-h,.set-r{grid-template-columns:30px 1fr 1fr 44px 46px}
+.set-h,.set-r{grid-template-columns:42px 1fr 1fr 44px 46px}.set-h{letter-spacing:.04em}
 .rirb{min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-mono);font-weight:700;font-size:.9rem;color:var(--muted);padding:0}
 .rirb.on{border-color:var(--s-a1);color:var(--s-a1)}
 .rirb.r0{border-color:#ff4d5e;color:#fff;background:rgba(255,77,94,.25)}
@@ -636,6 +636,9 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
 .raidw .boss{font-size:1.3rem;margin:2px 0 8px;color:#ffb3b3;text-shadow:0 0 12px rgba(255,77,94,.6)}.hpbar{position:relative;height:22px;border:1px solid #ff4d5e;border-radius:4px;background:rgba(255,77,94,.08);overflow:hidden}.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#8b0014,#ff4d5e);box-shadow:0 0 12px #ff4d5e;transition:width .6s}.hpbar span{position:absolute;inset:0;display:grid;place-items:center;font:700 .78rem var(--f-mono);color:#fff;text-shadow:0 1px 2px #000}.mvp{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.78rem}.mvp b{color:var(--s-a2)}.mvpbar{flex:1;height:8px;border-radius:4px;background:rgba(255,122,192,.45);overflow:hidden}.mvpbar i{display:block;height:100%;background:#00a8ff}html.rosa .mvpbar{background:rgba(0,168,255,.45)}html.rosa .mvpbar i{background:#ff4fa3}.raidlog{margin:8px 0;font-size:.76rem;max-height:180px;overflow:auto}.raidlog div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(var(--s-r1),.12)}.crit{color:#ffd36b;font-size:.68rem}.regen{color:#ff4d5e;font-size:.68rem}.rank3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.rank3 .btn{flex-direction:column;gap:0;padding:6px 2px}.rank3 small{font-size:.62rem;opacity:.8}
 .cmis{display:grid;grid-template-columns:1fr 54px 54px;align-items:center;gap:6px;padding:6px 0;border-top:1px solid rgba(var(--s-r1),.12);font-size:.82rem}.cmis.cab{border:0;font-size:.68rem;color:var(--s-t3);text-align:center;padding:0}.cmis>span:not(:first-child){display:grid;place-items:center}.cmis span:first-child{display:flex;flex-direction:column}.cmis small{font-size:.66rem;color:var(--s-t3)}.cmis.sin{background:rgba(var(--s-r1),.07)}.ck{width:26px;height:26px;border-radius:5px;border:1.5px solid var(--s-a1);display:grid;place-items:center;font-style:normal;color:var(--s-a2);background:transparent;font-size:.75rem;padding:0}.ck.on{background:rgba(var(--s-r1),.25);box-shadow:0 0 8px rgba(var(--s-r1),.5)}
 .boss-box{display:grid;place-items:center;margin:4px 0}.boss-svg{width:min(220px,62vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}.boss-g{animation:bossF 3.2s ease-in-out infinite;transform-origin:100px 180px}@keyframes bossF{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.02)}}.boss-box.morto .boss-svg{filter:grayscale(1) brightness(.5);transform:rotate(-8deg)}.boss-box.morto .boss-g{animation:none}.raidw .boss{text-align:center}.raidw .boss small{font:700 .7rem var(--f-mono);color:#ffd36b;border:1px solid #ffd36b;border-radius:3px;padding:1px 5px;vertical-align:middle}
+.xpdet{display:flex;flex-direction:column;gap:2px;font-size:.8rem;color:var(--s-t2);margin:6px 0}.xpdet b{color:var(--s-a2)}
+.atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.atalhos .btn{flex-direction:column;gap:2px;padding:8px 2px;font-size:.72rem}
+.subs{display:flex;flex-direction:column;gap:6px}.subs .btn{justify-content:space-between;text-align:left}.subs small{opacity:.7}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1026,7 +1029,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '29 · 01/12';
+const APP_VER = '30 · 15/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1164,7 +1167,9 @@ async function setAvatar(file){
 /* Backup (exportar/importar) */
 let PENDING_IMPORT = null;
 async function exportBackup(){
-  const data = JSON.stringify({app:'momofit', v:3, exportadoEm:new Date().toISOString(), fichas:S.fichas, sessoes:S.sessoes, bib:S.bib, medidas:S.medidas, perfil:S.perfil, dieta:S.dieta, diario:S.diario, foods:S.foods, sys:S.sys});
+  let fotos = []; try { fotos = await FotoDB.all(); } catch(e){}   // fotos de evolução vão junto no arquivo
+  const data = JSON.stringify({app:'momofit', v:3, exportadoEm:new Date().toISOString(), fichas:S.fichas, sessoes:S.sessoes, bib:S.bib, medidas:S.medidas, perfil:S.perfil, dieta:S.dieta, diario:S.diario, foods:S.foods, sys:S.sys, fotos});
+  LS.set('bb_backup_em', Date.now());
   const filename = `dynamica-backup-${new Date().toISOString().slice(0,10)}.json`;
   const dl = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('downloads').catch(()=>null) : null;
   if (dl){
@@ -1189,7 +1194,7 @@ function readBackup(file){
       const d = JSON.parse(fr.result);
       if (!d || !Array.isArray(d.fichas) || !Array.isArray(d.sessoes)) throw 0;
       PENDING_IMPORT = d;
-      $('#bk-area').innerHTML = `<div class="confirm"><b>Substituir tudo por este backup?</b><span class="note">${d.fichas.length} fichas, ${d.sessoes.length} treinos e ${(d.medidas||[]).length} medições${d.exportadoEm?' · salvo em '+esc(new Date(d.exportadoEm).toLocaleDateString('pt-BR')):''}. Os dados atuais deste aparelho serão trocados.</span>
+      $('#bk-area').innerHTML = `<div class="confirm"><b>Substituir tudo por este backup?</b><span class="note">${d.fichas.length} fichas, ${d.sessoes.length} treinos, ${(d.medidas||[]).length} medições e ${(d.fotos||[]).length} fotos${d.exportadoEm?' · salvo em '+esc(new Date(d.exportadoEm).toLocaleDateString('pt-BR')):''}. Os dados atuais deste aparelho serão trocados.</span>
         <div class="grid2"><button class="btn" data-act="closeSheet">Cancelar</button><button class="btn danger" data-act="importOk">Restaurar</button></div></div>`;
     } catch(e){ toast('Esse arquivo não é um backup do DYNAMICA FITNESS.'); }
   };
@@ -1330,7 +1335,7 @@ function sysCalc(){
       const b = itemBest(it); if (!(b > 0)) continue;
       const k = it.key, core = !!liftOf(it.nome), h = hist[k];
       if (s.deload) continue; // semana de deload: só XP de manutenção, não mexe no histórico de progressão
-      if (!h){ prog += 3; hist[k] = {best:b, bestTs:s.ts, recent:[b]}; continue; }
+      if (!h){ prog += 3; det.push(`Exercício novo: ${it.nome} +3`); hist[k] = {best:b, bestTs:s.ts, recent:[b]}; continue; }
       const ref = Math.max(...h.recent);
       if (b > h.best * 1.005){
         const g = core ? 60 : 30; prog += g; det.push(`Recorde: ${it.nome} +${g}`);
@@ -1339,7 +1344,9 @@ function sysCalc(){
       } else if (b > ref * 1.005){ const g = core ? 20 : 10; prog += g; det.push(`Sobrecarga: ${it.nome} +${g}`); }
       h.recent.push(b); if (h.recent.length > 3) h.recent.shift();
     }
-    let xp = (sets >= 6 ? 10 + Math.min(sets, 25) : Math.min(sets, 5)) + Math.min(prog, 150);
+    const base = sets >= 6 ? 10 + Math.min(sets, 25) : Math.min(sets, 5), bonus = Math.min(prog, 150);
+    det.unshift(`Base ${base} (${sets} séries)`); if (prog > 150) det.push(`Bônus limitado a +150 (eram +${prog})`);
+    let xp = base + bonus;
     if (penal){
       const req = reqPen();
       if (sets >= req){ xp += 20; det.push('Penalidade cumprida +20'); penal = null; }
@@ -1579,8 +1586,10 @@ function recMap(){
 /* ---------- Descanso inteligente ---------- */
 function descansoDe(it, s){
   if (S.sys.descModo === 'ficha' || isCardio(it.nome)) return {seg:+it.descanso || 60, txt:'descanso da ficha'};
+  const r0 = String(s.rir) === '0';
+  if (+it.descanso > 0) return {seg:+it.descanso + (r0 ? 30 : 0), txt:'descanso da ficha' + (r0 ? ' · +30s por RIR 0' : '')};
   const comp = isComposto(it.nome); let seg = comp ? (+S.sys.descComp || 150) : (+S.sys.descIso || 75);
-  const r0 = String(s.rir) === '0'; if (r0) seg += 30;
+  if (r0) seg += 30;
   return {seg, txt:`${comp ? 'composto' : 'isolador'}${r0 ? ' · +30s por RIR 0' : ''}`};
 }
 
@@ -1726,7 +1735,10 @@ function vHome(){
   const dataTxt = now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
   const frase = FRASES[(now.getDate() + now.getMonth()*3) % FRASES.length];
   let h = `<section class="hello"><div class="hello-txt"><p class="eyebrow">${esc(dataTxt)}</p><h1>Oi, ${esc(p.nome || 'atleta')}!</h1><p class="bubble">${esc(frase)}</p></div><button class="hello-m" data-act="settings" aria-label="Trocar imagem">${avatarHTML()}</button></section>`;
+  { const ult = Math.max(LS.get('bb_backup_em', 0), SYNC.cfg() ? SYNC.ultimo || 0 : 0);
+    if (Date.now() - ult > 7 * DIA_MS) h += `<section class="sysw warn"><p class="sys-h">[ AVISO ] PROGRESSO SEM CÓPIA</p><p class="sys-m">${SYNC.cfg() ? 'A nuvem não sincroniza há mais de 7 dias.' : 'Seus dados estão só neste celular e não há backup recente.'} Proteja seu progresso.</p><div class="grid2"><button class="btn sm primary" data-act="exportBk">Baixar backup (com fotos)</button><button class="btn sm" data-act="mais" data-k="config">Ligar a nuvem</button></div></section>`; }
   if (!Store.ok) h += `<p class="banner">Este navegador não está deixando salvar. Saia da aba anônima para não perder seus dados.</p>`;
+  h += `<div class="atalhos">${[['evolucao','Evolução',IC.chart],['mentor','Mentor',IC.spark],['fotos','Fotos',IC.camera],['inventario','Inventário',IC.grid]].map(([v,l,ic]) => `<button class="btn sm" data-act="nav" data-v="${v}">${ic}${l}</button>`).join('')}</div>`;
   if (ATIVO) h += `<button class="resume" data-act="nav" data-v="treino">${IC.play}<span>Treino em andamento: ${esc(ATIVO.fichaNome)}. Toque para continuar.</span></button>`;
   h += sysCard() + cardHoje() + homeMissoes() + homeDiet() + weekCard() + medCard() + statsRow() + prsCard();
   return h;
@@ -2350,7 +2362,7 @@ function vMetasHist(){
   const dias = Object.keys(S.diario).sort().reverse().map(avaliaDia).filter(Boolean);
   const hojeK = dayKey(Date.now());
   const fechados = dias.filter(d => d.k !== hojeK);
-  if (!Object.values(metasAtuais()).some(Boolean)) return `<section class="card empty-state">${mascot()}<h2>Defina suas metas primeiro</h2><p class="muted">Coloque calorias e macros na aba Plano. A partir daí, cada dia registrado ganha um placar: quantas metas você bateu.</p><button class="btn primary" data-act="dTab" data-t="plano">Ir para o plano</button></section>`;
+  if (!Object.values(metasAtuais()).some(Boolean)) return `<section class="card empty-state">${mascot()}<h2>Defina suas metas primeiro</h2><p class="muted">Coloque calorias e macros na aba Metas. A partir daí, cada dia registrado ganha um placar: quantas metas você bateu.</p><button class="btn primary" data-act="dTab" data-t="plano">Ir para o plano</button></section>`;
   if (!dias.length) return `<section class="card empty-state">${mascot()}<h2>Seu placar aparece aqui</h2><p class="muted">Registre o que comeu em cada refeição. No fim de cada dia, o app calcula quantas das suas metas você bateu.</p></section>`;
   const ult7 = fechados.filter(d => (Date.now() - new Date(d.k + 'T12:00:00').getTime()) <= 8*864e5);
   const somaH = ult7.reduce((a,d)=>a+d.hits,0), somaT = ult7.reduce((a,d)=>a+d.total,0);
@@ -2391,7 +2403,7 @@ function vHoje(){
       <circle class="trk" cx="60" cy="60" r="46"/><circle class="bar" cx="60" cy="60" r="46" stroke-dasharray="${(frac*C).toFixed(1)} ${C.toFixed(1)}"${frac===0?' stroke-opacity="0"':''}/>
       <text x="60" y="60" text-anchor="middle" font-size="20">${Math.round(tot.kcal)}</text><text class="sub" x="60" y="76" text-anchor="middle">${meta?'DE '+meta+' KCAL':'KCAL'}</text></svg>
     <div class="macros">${macroBar('Proteína', tot.p, +D.metaP, 'g')}${macroBar('Carboidrato', tot.c, +D.metaC, 'g')}${macroBar('Gordura', tot.gd, +D.metaG, 'g')}
-      <p class="note">${meta ? (falta >= 0 ? `Faltam ${Math.round(falta)} kcal para a meta.` : `${Math.round(-falta)} kcal acima da meta.`) : 'Defina suas metas na aba Plano.'} Fibras: ${fmt(tot.f)} g</p></div></div>
+      <p class="note">${meta ? (falta >= 0 ? `Faltam ${Math.round(falta)} kcal para a meta.` : `${Math.round(-falta)} kcal acima da meta.`) : 'Defina suas metas na aba Metas.'} Fibras: ${fmt(tot.f)} g</p></div></div>
     ${(() => { const av = avaliaDia(k); return av ? `<div class="placar"><div class="between"><b>${hoje?'Até agora: ':''}${av.hits} de ${av.total} metas batidas</b><button class="btn sm ghost" data-act="dTab" data-t="metas">Histórico</button></div><div class="dchips">${metaChips(av)}</div></div>` : ''; })()}</section>
   ${(() => { const ml = aguaDia(doc), metaMl = aguaMeta()*1000, cp = copoMl(), n = Math.max(1, Math.min(40, Math.ceil(metaMl/cp))), cheios = Math.floor(ml/cp + 1e-6);
     const pct = Math.min(ml/metaMl*100, 100);
@@ -2580,7 +2592,7 @@ function vSistema(){
   <section class="sysw"><p class="sys-h">[ AJUSTES ]</p>
     <div class="field"><label for="sys-sexo">Tabela de força</label><select class="input" id="sys-sexo" data-in="sysSexo"><option value="M"${c.sexo==='M'?' selected':''}>Masculina</option><option value="F"${c.sexo==='F'?' selected':''}>Feminina</option></select></div>
     <div class="field"><label for="sys-peso">Peso corporal (kg)</label><input class="input" id="sys-peso" inputmode="decimal" data-in="sysPeso" value="${esc(temMed ? fmt(c.peso) : String(S.sys.peso||'').replace('.',','))}"${temMed?' disabled':''}>${temMed?'<p class="note">Usando sua última medição em Peso e medidas.</p>':''}</div>
-    <div class="field"><label for="sys-dm">Cronômetro de descanso</label><select class="input" id="sys-dm" data-in="sysDescModo"><option value="auto"${S.sys.descModo!=='ficha'?' selected':''}>Automático: composto ou isolador (+30s em RIR 0)</option><option value="ficha"${S.sys.descModo==='ficha'?' selected':''}>Usar o descanso escrito na ficha</option></select></div>
+    <div class="field"><label for="sys-dm">Cronômetro de descanso</label><select class="input" id="sys-dm" data-in="sysDescModo"><option value="auto"${S.sys.descModo!=='ficha'?' selected':''}>Ficha primeiro (+30s em RIR 0); automático só onde a ficha não tem tempo</option><option value="ficha"${S.sys.descModo==='ficha'?' selected':''}>Só o descanso da ficha, sem extras</option></select></div>
     ${S.sys.descModo!=='ficha' ? `<div class="grid2"><div class="field"><label for="sys-dc">Compostos (s)</label><input class="input" id="sys-dc" inputmode="numeric" data-in="sysDescComp" value="${esc(S.sys.descComp)}"></div>
       <div class="field"><label for="sys-di">Isoladores (s)</label><input class="input" id="sys-di" inputmode="numeric" data-in="sysDescIso" value="${esc(S.sys.descIso)}"></div></div>` : ''}
     <label class="sys-tog"><input type="checkbox" data-in="sysSom"${S.sys.som!==false?' checked':''}> Efeitos sonoros (série, descanso, level up, recorde)</label>
@@ -3014,7 +3026,7 @@ function vMentor(){
       <p class="sys-m">Treino, dieta, recuperação e fotos, usando os seus dados do app.</p>
       <p class="sys-m voz-st${MENTOR.vozSt && MENTOR.vozSt.erro ? ' err' : ''}" id="mt-voz" aria-live="polite">${esc(MENTOR.vozSt ? MENTOR.vozSt.txt : 'Voz pronta')}</p>
       <button class="btn sm" data-act="mentorTestar">🔊 Testar voz</button></div></section>
-    ${sem ? `<p class="sys-warn">Para o mentor responder, ligue a sincronização na nuvem (engrenagem → Sincronização). Ela ativa a IA grátis do Gemini.</p>` : ''}
+    ${sem ? `<section class="sysw warn"><p class="sys-h">[ AVISO ] MENTOR DESLIGADO</p><p class="sys-m">O mentor usa a IA grátis do servidor, que só funciona com a sincronização na nuvem ligada neste perfil. Os botões abaixo ficam bloqueados até lá.</p><button class="btn primary block" data-act="mais" data-k="config">Conectar a nuvem agora</button></section>` : ''}
     <div class="chat sysw" id="mt-chat" aria-live="polite">${mentorMsgs()}</div>
     <section class="sysw chat-in">${MENTOR.img ? `<div class="chat-att"><img src="${esc(MENTOR.img.thumb)}" alt="Foto anexada"><button class="icon-btn" data-act="mentorTiraFoto" aria-label="Remover foto">${IC.x}</button></div>` : ''}
       <textarea class="input" id="mt-in" rows="2" placeholder="Pergunte ao ${esc(mentorNome())}: treino, dieta ou mande uma foto…"${sem ? ' disabled' : ''}></textarea>
@@ -3615,8 +3627,8 @@ async function iaServidorLigar(){
 
 /* ---- Mais ---- */
 function vMais(){
-  const tiles = [['evolucao','Evolução','Gráficos de carga, recordes e medidas',IC.chart],['mentor','IA · Mentor','Converse, mande fotos e ouça o mentor',IC.spark],['sistema','Sistema','Nível, rank, missões e atributos',IC.trophy],['fotos','Evolução física','Fotos, antes × depois e avaliação',IC.camera],['inventario','Inventário','Seus equipamentos de treino',IC.grid],['fichas','Fichas de treino','Monte e edite suas divisões',IC.list],['evolucaoCorpo','Peso e medidas','Registre e compare datas',IC.chart],
-    ['biblioteca','Biblioteca','Execução e músculos dos exercícios',IC.book],['config','Perfil e backup','Nome, metas, imagem e backup',IC.gear]];
+  const tiles = [['evolucao','Evolução','Gráficos de carga, recordes e medidas',IC.chart],['mentor','IA · Mentor','Converse, mande fotos e ouça o mentor',IC.spark],['fotos','Evolução física','Fotos, antes × depois e avaliação',IC.camera],['inventario','Inventário','Seus equipamentos de treino',IC.grid],['fichas','Fichas de treino','Monte e edite suas divisões',IC.list],['evolucaoCorpo','Peso e medidas','Registre e compare datas',IC.chart],
+    ['biblioteca','Biblioteca','Execução e músculos dos exercícios',IC.book],['casal','Modo casal','Opcional: dupla, raid e incentivos',IC.heart],['config','Perfil e backup','Nome, metas, imagem e backup',IC.gear]];
   return `<h1>Mais</h1><div class="tiles">${tiles.map(([k,t,d,ic]) => `<button class="tile" data-act="mais" data-k="${k}"><span class="tic">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
 }
 function homeDiet(){
@@ -3652,8 +3664,8 @@ function refresh(){
 }
 function go(v){ S.view = v; LS.set('bb_view', v); if (v !== 'fichas') S.fichaAberta = null; render(); window.scrollTo(0,0); }
 function drawNav(){
-  const items = [['home','Início',IC.home],['dieta','Dieta',IC.food],['treino','Treinar',IC.db],['casal','Casal',IC.heart],['mais','Mais',IC.grid]];
-  const cur = S.view === 'fotos' ? 'casal' : ['fichas','biblioteca','sistema','evolucao','inventario','mentor'].includes(S.view) ? 'mais' : S.view;
+  const items = [['home','Início',IC.home],['dieta','Dieta',IC.food],['treino','Treinar',IC.db],['sistema','Sistema',IC.trophy],['mais','Mais',IC.grid]];
+  const cur = ['fichas','biblioteca','evolucao','inventario','mentor','fotos','casal'].includes(S.view) ? 'mais' : S.view;
   $('#nav').innerHTML = items.map(([k,l,ic]) => k === 'treino'
     ? `<button class="nb go${ATIVO?' live':''}${cur===k?' on':''}" data-act="nav" data-v="${k}" aria-label="${l}"><span class="plate">${ic}</span>${ATIVO?'Em treino':l}</button>`
     : `<button class="nb${cur===k?' on':''}" data-act="nav" data-v="${k}"${cur===k?' aria-current="page"':''}>${ic}${l}</button>`).join('');
@@ -3703,6 +3715,8 @@ function openInfo(name){
     ${info.execucao.length?`<div class="sec"><h3>Como executar</h3><ol class="steps">${info.execucao.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>`:''}
     ${info.erros.length?`<div class="sec"><h3>Erros comuns</h3><ul class="dots">${info.erros.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ul></div>`:''}
     ${info.dicas.length?`<div class="sec"><h3>Dicas</h3><ul class="dots tip">${info.dicas.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ul></div>`:''}
+    ${(() => { const p0 = info.primarios[0]; if (!p0) return ''; const subs = LIB.filter(e => e.key !== info.key && e.primarios[0] === p0).slice(0, 5);
+      return subs.length ? `<div class="sec"><h3>Substituições equivalentes</h3><p class="note">Mesmo músculo principal (${esc(MUSC[p0] || p0)}). Útil quando o aparelho estiver ocupado.</p><div class="subs">${subs.map(e => `<button class="btn sm ghost" data-act="info" data-name="${esc(e.nome)}"><b>${esc(e.nome)}</b><small>${esc(e.equipamento || '')}</small></button>`).join('')}</div></div>` : ''; })()}
     ${h.length?`<div class="sec"><h3>Seu histórico</h3><div class="kpis"><div class="kpi"><span>Recorde</span><b>${fmt(pr)} kg</b></div><div class="kpi"><span>Última vez</span><b>${rel(h[h.length-1].ts)}</b></div></div>
       <button class="btn sm" data-act="goEvo" data-k="${esc(key)}">${IC.chart}Ver evolução</button></div>${rmChartHTML(key)}`:''}
     ${Store.ai ? `<div class="sec"><h3>Pergunte à IA</h3><div class="row" style="flex-wrap:nowrap"><input class="input" id="ai-q" placeholder="Ex.: sinto no ombro, o que ajusto?" style="flex:1;min-width:0"><button class="btn primary" data-act="askAI" data-name="${esc(info.nome)}">Perguntar</button></div><div class="ai-ans" id="ai-a" hidden></div></div>` : ''}
@@ -3852,6 +3866,7 @@ function openSettings(){
     ${syncHTML()}
     ${duoHTML()}
     <p class="note" style="text-align:center">Versão do app: ${APP_VER}</p>
+    <div class="field"><label for="lock-m">Bloqueio automático (pedir o código de novo)</label><select class="input" id="lock-m" data-in="lockModo">${[['nunca','Nunca'],['fechar','Sempre que abrir o app'],['5','Após 5 min fora do app'],['30','Após 30 min fora do app'],['120','Após 2 h fora do app']].map(([v,l]) => `<option value="${v}"${lockModo() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
     <button class="btn ghost block" data-act="lock">${IC.lock}Trocar de perfil / bloquear</button>
     <div class="card" id="rz-area"><b>Começar do zero</b><span class="note">Apaga treinos, recordes, XP, níveis, títulos, medidas, diário de alimentação e fotos deste aparelho, e já carrega o treino híbrido (foco superior) de segunda a sexta.</span>
       <button class="btn danger block" data-act="askZerar">${IC.trash}Zerar tudo e começar do zero</button></div>`);
@@ -3894,7 +3909,8 @@ async function saveWorkout(){
   const vol = sessVolume(sess);
   const c1 = sysCalc(), ganho = Math.max(0, Math.round(c1.totalXp - c0.totalXp)), le = c1.ledger.find(e => e.sid === sess.id);
   const sysBox = `<div class="sysw" style="text-align:left"><p class="sys-h">[ SISTEMA ] XP RECEBIDO</p><b class="sys-lv">+${ganho} XP</b>
-    <p class="sys-m">${le && le.det.length ? esc(le.det.join(' · ')) : 'XP de manutenção. Para ganhar mais, supere suas cargas ou repetições.'}</p>${sysBar(c1)}<p class="sys-m">Nível ${c1.level} · Rank ${c1.rank} · Ofensiva ${c1.streak}</p></div>`;
+    ${le ? `<div class="xpdet">${le.det.map(d => `<span>${esc(d)}</span>`).join('')}<span><b>Treino: +${le.xp} XP</b></span>${ganho - le.xp > 0 ? `<span>Outros bônus liberados agora (semana, dupla, missões): +${ganho - le.xp}</span>` : ''}<span><b>Total recebido: +${ganho} XP</b></span></div>` : ''}
+    ${le && le.det.length <= 1 ? '<p class="sys-m">Para ganhar bônus, supere suas cargas ou repetições.</p>' : ''}${sysBar(c1)}<p class="sys-m">Nível ${c1.level} · Rank ${c1.rank} · Ofensiva ${c1.streak}</p></div>`;
   openSheet(`<div class="summary">${mascot('party')}<p class="eyebrow">Treino salvo</p><h1>Mandou bem!</h1>
     <div class="kpis" style="width:100%"><div class="kpi"><span>Duração</span><b>${hhmmss(sess.duracao)}</b></div><div class="kpi"><span>Volume</span><b>${fmt(vol/1000,2)} t</b></div>
     <div class="kpi"><span>Séries</span><b>${sessSets(sess)}</b></div><div class="kpi"><span>Recordes</span><b class="${prs.length?'up':''}">${prs.length}</b></div></div>
@@ -4276,7 +4292,10 @@ const ACTS = {
     S.medidas = (d.medidas||[]).sort((a,b)=>a.ts-b.ts); S.perfil = {...clone(DEFAULT_PERFIL), ...(d.perfil||{})};
     S.dieta = d.dieta ? {...defaultDieta(), ...d.dieta} : defaultDieta(); S.diario = d.diario || {}; S.foods = d.foods || {};
     S.sys = {...defaultSys(), ...(d.sys||{})};
-    PENDING_IMPORT = null; Store.persistLocal(); closeSheet(); toast('Backup restaurado!'); go('home');
+    const fotos = Array.isArray(d.fotos) ? d.fotos.filter(f => f && f.id && /^data:image\//.test(f.data || '')) : [];
+    PENDING_IMPORT = null; Store.persistLocal(); closeSheet();
+    Promise.all(fotos.map(f => FotoDB.put(f))).then(() => { FOTOS = null; toast(`Backup restaurado! ${fotos.length ? fotos.length + ' fotos incluídas.' : 'Esse backup não tinha fotos.'}`); }).catch(() => toast('Backup restaurado, mas as fotos não couberam neste aparelho.'));
+    go('home');
   },
   addMed: () => openMedida(null),
   editMed: t => openMedida(t.dataset.id),
@@ -4347,6 +4366,7 @@ document.addEventListener('change', e => {
   if (k === 'mentorVozId'){ S.sys.mentorVozId = t.value; Store.persistLocal(); t.blur(); return; }
   if (k === 'sysSom'){ S.sys.som = t.checked; Store.persistLocal(); if (t.checked) SFX.serie(); return; }
   if (k === 'fcA' || k === 'fcB'){ FCMP[k === 'fcA' ? 'a' : 'b'] = t.value; t.blur(); render(); return; }
+  if (k === 'lockModo'){ LS.set('bb_lock', t.value); toast('Bloqueio automático atualizado.'); return; }
   if (k === 'sysDescModo'){ S.sys.descModo = t.value; Store.persistLocal(); t.blur(); render(); return; }
   if (k === 'sysDescComp' || k === 'sysDescIso'){ const v = Math.min(600, Math.max(15, parseInt(t.value) || (k === 'sysDescComp' ? 150 : 75))); S.sys[k === 'sysDescComp' ? 'descComp' : 'descIso'] = v; Store.persistLocal(); t.blur(); render(); return; }
   if (k === 'importBk'){ if (t.files && t.files[0]) readBackup(t.files[0]); return; }
@@ -4377,6 +4397,17 @@ function pinPress(d){
   drawPin(); $('#lockmsg').textContent = '';
   if (PIN.length === 4) setTimeout(checkPin, 140);
 }
+/* BLOQUEIO AUTOMÁTICO: 'nunca', 'fechar' (sempre que o app for aberto de novo) ou minutos fora do app */
+const lockModo = () => LS.get('bb_lock', '30');
+function lockExpirou(abrindo){
+  const m = lockModo(); if (m === 'nunca') return false; if (m === 'fechar') return !!abrindo;
+  const v = LS.get('bb_visto', 0); return !!v && Date.now() - v > (+m) * 60e3;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!PERFIL) return;
+  if (document.visibilityState === 'hidden'){ LS.set('bb_visto', Date.now()); return; }
+  if (LS.get('bb_unlocked', false) === true && lockModo() !== 'nunca' && lockModo() !== 'fechar' && lockExpirou()){ LS.del('bb_unlocked'); closeSheet(); showLock(); }
+});
 function checkPin(){
   const pid = PERFIS[pinHash(PIN)];
   if (pid){ PIN = ''; drawPin();
@@ -4414,7 +4445,7 @@ function buildBgfx(){
   $('#dl-ex').innerHTML = LIB.map(e => `<option value="${esc(e.nome)}"></option>`).join('');
   Store.loadLocal();                                   // carrega tudo que estava salvo no aparelho
   const r = LS.get('bb_rest', null); if (r && r.end > Date.now() - 5000) REST = r; else LS.del('bb_rest');
-  if (PERFIL && LS.get('bb_unlocked', false) === true) unlock(); else showLock();
+  if (PERFIL && LS.get('bb_unlocked', false) === true && !lockExpirou(true)) unlock(); else { LS.del('bb_unlocked'); showLock(); }
   drawSync();
   Store.init();
   // outra aba do app mudou algo: recarrega na hora
