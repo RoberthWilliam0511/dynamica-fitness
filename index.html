@@ -665,6 +665,13 @@ html.roxo{--s-a1:#8a4dff;--s-a2:#b07cff;--s-a3:#6a2cff;--s-a4:#c9a6ff;--s-t1:#d4
 .soldados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px;border:1px solid rgba(var(--s-r1),.25);border-radius:8px;min-width:0}.scard .bossart{width:96px;height:96px}.scard b{font-size:.8rem}.scard small{font-size:.66rem;color:var(--s-t3)}.scard.ok{border-color:#8a4dff;box-shadow:0 0 10px rgba(138,77,255,.35)}
 .mini{display:block;width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.mini>i{display:block;height:100%;background:#8a4dff}
 .pop .bossart.vit{animation:vitboss 1.2s ease-out}@keyframes vitboss{0%{transform:scale(1.3);filter:brightness(2)}60%{transform:scale(.9) rotate(-4deg)}100%{transform:none}}.vitk{display:flex;justify-content:center}.vitk .kimg{height:150px;width:auto;animation:lvin .7s cubic-bezier(.2,1.4,.4,1)}
+
+.chsvg{display:block;width:100%;height:auto}.hero-art{height:auto;max-width:420px;margin:0 auto}.pface{overflow:hidden;background:#05070c}.pface svg{width:100%;height:100%;display:block}
+.kcard svg.kimg{height:130px;width:auto}.invk svg.kimg{height:110px;width:auto}.vitk svg.kimg{height:150px;width:auto}
+svg.kimg.silh{filter:brightness(.1) drop-shadow(0 0 2px rgba(var(--s-r1),.95)) drop-shadow(0 0 6px rgba(var(--s-r1),.5))}
+.colecao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}.colecao>div{display:flex;flex-direction:column;align-items:center;border:1px solid var(--rc);border-radius:6px;padding:4px;min-width:0}.colecao svg{height:64px;width:auto}.colecao small{font-size:.6rem;text-align:center}.colecao .lock{border-style:dashed;opacity:.8}
+.odds{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.72rem;margin:6px 0}
+#syspop .pop{width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px)}.roleta{position:relative;overflow:hidden;width:100%;max-width:100%;contain:inline-size;height:120px;border:1px solid rgba(var(--s-r1),.4);border-radius:6px;background:#05070c;margin:8px 0}.roleta-in{display:flex;transition:transform 4.2s cubic-bezier(.1,.75,.15,1);will-change:transform}.roleta-in span{flex:0 0 86px;height:118px;display:flex;justify-content:center;align-items:center;border-bottom:3px solid var(--rc);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--rc) 25%,transparent))}.roleta-in svg{height:100px;width:auto}.mira{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ffd36b;z-index:2;box-shadow:0 0 8px #ffd36b}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1055,7 +1062,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '35 · 15/12';
+const APP_VER = '36 · 15/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1176,7 +1183,7 @@ function draftApply(key){
 }
 
 /* Imagem da tela de entrada (escolhida por ela, guardada no aparelho) */
-function avatarHTML(kind){ const a = LS.get('bb_avatar', null); if (LS.get('bb_perfil_modo', null) === 'avatar') return `<span class="pfoto pface big" style="background-image:url(assets/av${LS.get('bb_av_st', 1) || 1}.webp)" role="img" aria-label="Avatar"></span>`; return a ? `<img class="avatar" src="${esc(a)}" alt="Imagem de perfil">` : kind === 'lock' ? `<img class="brandlogo" src="${LOGO_FULL}" alt="DYNAMICA SOLUÇÕES FITNESS">` : mascot(); }
+function avatarHTML(kind){ const a = LS.get('bb_avatar', null); if (LS.get('bb_perfil_modo', null) === 'avatar') return `<span class="pfoto pface big">${characterSVG(LS.get('bb_av_st', 1) || 1, null, 'face')}</span>`; return a ? `<img class="avatar" src="${esc(a)}" alt="Imagem de perfil">` : kind === 'lock' ? `<img class="brandlogo" src="${LOGO_FULL}" alt="DYNAMICA SOLUÇÕES FITNESS">` : mascot(); }
 async function setAvatar(file){
   if (!file || !/^image\//.test(file.type)){ toast('Escolha um arquivo de imagem.'); return; }
   try {
@@ -1836,16 +1843,18 @@ function sugestaoMeta(){
 const ESTAGIOS = ['Despertar', 'Forja', 'Lâmina', 'Soberano'];
 const SKINS = [
   {id:'aco', nome:'Aço Puro', rar:'comum', padrao:'Acabamento escovado'},
-  {id:'abismo', nome:'Doppler Abissal', rar:'rara', padrao:'Ondas azul e roxo'},
-  {id:'tempera', nome:'Têmpera Azul', rar:'épica', padrao:'Aço temperado azul'},
+  {id:'abismo', nome:'Doppler Abissal', rar:'épica', padrao:'Ondas azul e roxo'},
+  {id:'tempera', nome:'Têmpera Azul', rar:'rara', padrao:'Aço temperado azul'},
   {id:'solar', nome:'Gravura Dourada', rar:'lendária', padrao:'Arabescos em ouro'}];
 const SKIN_MIG = {noite:'aco', carmesim:'abismo', aurora:'tempera'};
 const DESGASTE = [[.07,'Nova de fábrica'],[.15,'Pouco usada'],[.38,'Testada em campo'],[.45,'Bem desgastada'],[1,'Veterana de guerra']];
-function skinsMeus(){ const m = [...new Set((S.sys.skins || ['aco']).map(x => SKIN_MIG[x] || x).filter(x => SKINS.some(k => k.id === x)))]; if (!m.includes('aco')) m.unshift('aco'); return m; }
-function skinEq(){ const e = SKIN_MIG[S.sys.skin] || S.sys.skin || 'aco'; return skinsMeus().includes(e) ? e : 'aco'; }
+function skinsMeusAntigo(){ const m = [...new Set((S.sys.skins || ['aco']).map(x => SKIN_MIG[x] || x).filter(x => SKINS.some(k => k.id === x)))]; if (!m.includes('aco')) m.unshift('aco'); return m; }
+function skinsMeus(){ return [...new Set(facasMinhas().map(x => x.skin))]; }
+function skinEq(){ return eqItem().skin; }
+function skinEqAntigo(){ const e = SKIN_MIG[S.sys.skin] || S.sys.skin || 'aco'; return skinsMeus().includes(e) ? e : 'aco'; }
 function skinInfo(id){ const I = (S.sys.skinInfo || {})[id]; if (I) return I; let h = 7; for (const ch of id + (S.perfil.nome || '')) h = (h * 31 + ch.charCodeAt(0)) % 100003; return {float:(h % 1000) / 1000 * .5, seed:h % 1000}; }
 const desgasteNome = f => DESGASTE.find(([m]) => f <= m)[1];
-const knifeImg = (id, cls = '') => `<img src="assets/k_${id}.webp" class="kimg ${cls}" alt="Karambit ${esc((SKINS.find(k => k.id === id) || {}).nome || '')}" loading="lazy">`;
+const knifeImg = (id, cls = '') => knifeSVG('karambit', id, cls);
 const RAR_PESO = {comum:50, rara:30, 'épica':15, 'lendária':5}, RAR_COR = {comum:'#9fb4c7', rara:'#5cc8ff', 'épica':'#b07cff', 'lendária':'#ffd36b'};
 function arcoPeso(){
   const ms = S.medidas.filter(m => +m.peso).sort((a, b) => a.ts - b.ts), meta = +S.sys.pesoMeta || 80;
@@ -1927,24 +1936,25 @@ const KNIFE_POS = {1:'left:27%;top:27.5%;width:40%', 2:'left:26%;top:27.5%;width
 function perfilModo(){ return LS.get('bb_perfil_modo', null) || (LS.get('bb_avatar', null) ? 'foto' : 'avatar'); }
 function fotoPerfilHTML(cls = ''){
   const a = LS.get('bb_avatar', null) || (window.S && S.sys && S.sys.fotoPerfil) || null, st = LS.get('bb_av_st', 1) || 1;
-  return perfilModo() === 'foto' && a ? `<img class="pfoto ${cls}" src="${esc(a)}" alt="Foto do perfil">` : `<span class="pfoto pface ${cls}" style="background-image:url(assets/av${st}.webp)" role="img" aria-label="Avatar"></span>`;
+  return perfilModo() === 'foto' && a ? `<img class="pfoto ${cls}" src="${esc(a)}" alt="Foto do perfil">` : `<span class="pfoto pface ${cls}">${characterSVG(st, null, 'face')}</span>`;
 }
 function heroHTML(c){
-  const st = estagio(), eq = skinEq(), k = SKINS.find(x => x.id === eq), ti = tituloAtual(); LS.set('bb_av_st', st);
-  return `<div class="hero"><div class="hero-art"><div class="hero-fig"><img src="assets/av${st}.webp" alt="Avatar estágio ${st}" class="hero-img"><img src="assets/k_${eq}.webp" alt="" class="hero-knife" style="${KNIFE_POS[st]}"></div></div>
+  const st = estagio(), it = eqItem(), ti = tituloAtual(); LS.set('bb_av_st', st);
+  return `<div class="hero"><div class="hero-art">${characterSVG(st, it)}</div>
     <div class="hero-info"><div class="hero-top">${fotoPerfilHTML()}<div><b class="hero-nome">${esc(S.perfil.nome || 'Player')}</b><small>${ti ? '“' + esc(ti) + '”' : 'Sem título equipado'}</small></div><span class="rankb big r${c.rank}">${c.rank}</span></div>
-      <div class="hero-tags"><span>NÍVEL <b>${c.level}</b></span><span>ESTÁGIO <b>${st} · ${ESTAGIOS[st - 1]}</b></span><span style="color:${RAR_COR[k.rar]}">⚔ ${esc(k.nome)}</span></div>
-      <div class="row hero-btns"><label class="btn sm" for="hero-foto">${IC.camera}Foto real</label><input type="file" id="hero-foto" accept="image/*" data-in="heroFoto" hidden><button class="btn sm${perfilModo() === 'avatar' ? ' primary' : ''}" data-act="perfilAvatar">Usar arte do avatar</button></div></div></div>`;
+      <div class="hero-tags"><span>NÍVEL <b>${c.level}</b></span><span>ESTÁGIO <b>${st} · ${ESTAGIOS[st - 1]}</b></span><span style="color:${itemCor(it)}">⚔ ${esc(itemNome(it))}</span></div>
+      <div class="row hero-btns"><label class="btn sm" for="hero-foto">${IC.camera}Foto real</label><input type="file" id="hero-foto" accept="image/*" data-in="heroFoto" hidden><button class="btn sm${perfilModo() === 'avatar' ? ' primary' : ''}" data-act="perfilAvatar">Usar personagem</button></div></div></div>`;
 }
 function arsenalHTML(){
-  const meu = skinsMeus(), eq = skinEq(), cx = caixas();
-  return `<section class="sysw"><p class="sys-h">[ ARSENAL ] KARAMBIT · ${meu.length}/${SKINS.length}</p>
-    <div class="arsenal">${SKINS.map(k => { const tem = meu.includes(k.id), I = skinInfo(k.id);
-      return tem ? `<div class="kcard${eq === k.id ? ' on' : ''}" style="--rc:${RAR_COR[k.rar]}">${knifeImg(k.id)}<b>${esc(k.nome)}</b><small style="color:${RAR_COR[k.rar]}">${k.rar.toUpperCase()}</small>
-          <small>${desgasteNome(I.float)} · float ${I.float.toFixed(3)}</small><small>Padrão: ${esc(k.padrao)} #${I.seed}</small>
-          ${eq === k.id ? '<span class="kbadge">EQUIPADA</span>' : `<button class="btn sm primary" data-act="skinEq" data-k="${k.id}">Equipar</button>`}</div>`
-        : `<div class="kcard lock">${knifeImg(k.id, 'silh')}<b>🔒 Bloqueada</b><small>Obtenha em caixas</small></div>`; }).join('')}</div>
-    <div class="between"><span class="sys-m">Caixas: <b>${cx.disp}</b> · próxima ao fechar a fila (faltam ${cx.prox} treino(s)). O Titã Roxo dá caixa extra.</span>${cx.disp ? '<button class="btn sm primary" data-act="abreCaixa">Abrir caixa</button>' : ''}</div></section>`;
+  const F = facasMinhas(), eq = eqItem(), cx = caixas(), tipos = new Set(F.map(x => x.faca)), tot = FACAS.reduce((a, f) => a + f.p, 0), tS = Object.values(SKIN_P).reduce((a, b) => a + b, 0);
+  const card = it => `<div class="kcard${it.id === eq.id ? ' on' : ''}" style="--rc:${itemCor(it)}">${knifeSVG(it.faca, it.skin)}<b>${esc(itemNome(it))}</b><small style="color:${itemCor(it)}">${(FACAS.find(f => f.id === it.faca) || {}).tier.toUpperCase()} · skin ${(SKINS.find(k => k.id === it.skin) || {}).rar}</small><small>${desgasteNome(it.float)} · float ${(+it.float).toFixed(3)} · padrão #${it.seed}</small>
+    ${it.id === eq.id ? '<span class="kbadge">EQUIPADA</span>' : `<button class="btn sm primary" data-act="skinEq" data-k="${esc(it.id)}">Equipar</button>`}</div>`;
+  return `<section class="sysw"><p class="sys-h">[ ARSENAL ] ${F.length} faca(s) · ${tipos.size}/${FACAS.length} tipos</p>
+    <div class="arsenal">${[eq, ...F.filter(x => x.id !== eq.id)].map(card).join('')}</div>
+    <div class="between"><span class="sys-m">Baús: <b>${cx.disp}</b> · próximo ao fechar a fila (faltam ${cx.prox} treino(s)). O Titã Roxo dá baú extra.</span>${cx.disp ? '<button class="btn sm primary" data-act="abreCaixa">Abrir baú</button>' : ''}</div>
+    <p class="sys-h">COLEÇÃO</p><div class="colecao">${FACAS.map(f => `<div class="${tipos.has(f.id) ? 'ok' : 'lock'}" style="--rc:${RAR_COR[f.tier]}">${knifeSVG(f.id, 'aco', tipos.has(f.id) ? '' : 'silh')}<small>${tipos.has(f.id) ? esc(f.nome) : '???'}</small></div>`).join('')}</div>
+    <details><summary class="sys-m">Chances do baú</summary><div class="odds">${FACAS.map(f => `<span style="color:${RAR_COR[f.tier]}">${esc(f.nome)} <b>${(f.p / tot * 100).toFixed(0)}%</b></span>`).join('')}</div>
+      <div class="odds">${SKINS.map(k => `<span style="color:${RAR_COR[k.rar]}">${esc(k.nome)} <b>${(SKIN_P[k.id] / tS * 100).toFixed(0)}%</b></span>`).join('')}</div><p class="sys-m">Cada baú sorteia o tipo de faca e, separado, a skin e o desgaste (float).</p></details></section>`;
 }
 function bossArt(b, cls = ''){ return `<div class="bossart ${cls}" style="--bc:${b.c1}">${chefeSVG({id:b.forma, c1:b.c1, c2:b.c2, olho:b.olho})}</div>`; }
 function bossCardHTML(){
@@ -1962,6 +1972,91 @@ function soldadosHTML(){
     ${sd.map(x => `<div class="scard${x.ok ? ' ok' : ''}" style="--bc:${x.b.c1}">${bossArt(x.b, x.ok ? 'sombra' : 'silh')}<b>${x.ok ? esc(x.nome) : 'Sombra adormecida'}</b><small>${x.ok ? 'Despertado · marcha ao seu lado' : `${Math.min(x.n, 3)}/3 vitórias no gate de ${esc(gateNomeTipo(x.tipo))}`}</small><i class="mini"><i style="width:${Math.min(x.n, 3) / 3 * 100}%"></i></i></div>`).join('')}</div></section>`;
 }
 function gateNomeTipo(t){ const f = S.fichas.find(x => gateTipo(x) === t); return f ? f.nome : ({push:'Push', pull:'Pull', inf:'Inferiores', sup:'Superiores', inf2:'Inferiores II'})[t]; }
+
+
+/* ===================== V36 · FACAS EM VETOR + PERSONAGEM DESENHADO ===================== */
+const FACAS = [
+  {id:'gut', nome:'Gut', tier:'comum', p:18}, {id:'adagas', nome:'Adagas Sombrias', tier:'comum', p:18}, {id:'kukri', nome:'Kukri', tier:'comum', p:18},
+  {id:'baioneta', nome:'Baioneta', tier:'rara', p:14}, {id:'m9', nome:'M9 Baioneta', tier:'rara', p:12},
+  {id:'butterfly', nome:'Butterfly', tier:'épica', p:10}, {id:'karambit', nome:'Karambit', tier:'lendária', p:10}];
+const SKIN_P = {aco:55, tempera:25, abismo:15, solar:5};
+let SVU = 0;
+const SKIN_DEF = {
+  aco:{metal:'#aab3bd', g:[['0','#8f98a3'],['.45','#f5f7fa'],['.6','#b8c0ca'],['1','#e9edf1']], o:''},
+  abismo:{metal:'#5a5f73', g:[['0','#2b1cff'],['.3','#7a3cff'],['.5','#c070ff'],['.75','#3fa8ff'],['1','#5b2cff']],
+    o:'<g fill="none" stroke-linecap="round"><path d="M20 40C60 20 70 60 110 36M20 72C55 50 80 92 112 60M14 104C50 82 70 124 104 92M36 18C55 36 45 56 74 50" stroke="#fff" stroke-opacity=".28" stroke-width="3"/><path d="M24 56C50 44 76 76 106 48M30 92C60 70 74 108 108 80" stroke="#1a0060" stroke-opacity=".35" stroke-width="4"/></g>'},
+  tempera:{metal:'#7d8aa0', g:[['0','#8fb0e0'],['.5','#5b7cb8'],['1','#3b5a98']],
+    o:''},
+  solar:{metal:'#d4a52a', g:[['0','#fff3b0'],['.4','#e6b422'],['.7','#b8860b'],['1','#ffe27a']],
+    o:'<g fill="none" stroke="#6e4a00" stroke-opacity=".7" stroke-width="1.1"><path d="M50 84q7-8 0-14q-6-6 2-12q8-6 2-14M64 74c6-4 10-12 4-18c-4-4 2-10 8-8M58 42c8-2 12-10 20-8M68 30q4-6 12-6M54 62c-4-6 4-10 8-6M76 58q6 2 8-6M46 100q6-4 2-10"/></g>'}};
+SKIN_DEF.tempera.o = [[56,40,10,'#22407e',.8],[66,72,12,'#2c4f95',.7],[60,20,7,'#c9a44c',.6],[46,60,6,'#1a2f60',.8],[72,50,8,'#a8c4ee',.5],[58,90,9,'#d0a850',.45],[82,16,6,'#2a3f88',.7],[40,30,5,'#d0a850',.5]].map(([x,y,r,c,o]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${o}"/>`).join('');
+const KN = {
+  karambit:{b:'M40 92C34 60 48 28 98 14C80 30 70 52 66 88C60 84 48 86 40 92Z', v:'M47 88C45 62 58 38 92 20C77 36 69 56 64 84Z',
+    h:m => `<path d="M38 90L66 86C70 100 62 104 66 114C70 124 60 128 64 138C66 148 58 150 58 158L42 160C44 140 34 120 38 90Z" fill="#17181c" stroke="#2c2e35"/><circle cx="52" cy="104" r="2.6" fill="#5b5f68"/><circle cx="51" cy="128" r="2.6" fill="#5b5f68"/><circle cx="50" cy="150" r="2.6" fill="#5b5f68"/><circle cx="50" cy="176" r="15" fill="none" stroke="${m}" stroke-width="7"/>`},
+  baioneta:{b:'M52 96L56 16L66 4L70 96Z', v:'M60 92L62 18L65 12L66 92Z',
+    h:m => `<rect x="38" y="94" width="46" height="8" rx="3" fill="${m}"/><rect x="50" y="102" width="22" height="70" rx="6" fill="#17181c"/><path d="M52 116h18M52 130h18M52 144h18M52 158h18" stroke="#2c2e35" stroke-width="2"/><rect x="47" y="170" width="28" height="12" rx="4" fill="${m}"/>`},
+  m9:{b:'M47 96L49 28Q53 8 73 4L75 40L71 96Z', v:'M58 92L60 30Q63 16 70 12L70 92Z',
+    h:m => `<path d="M47 40l4 4-4 4 4 4-4 4 4 4-4 4 4 4" stroke="#333" stroke-width="2" fill="none"/><rect x="40" y="94" width="42" height="8" rx="3" fill="${m}"/><rect x="47" y="102" width="28" height="72" rx="9" fill="#1d1f24"/><path d="M50 118h22M50 134h22M50 150h22" stroke="#34363e" stroke-width="3"/><circle cx="61" cy="184" r="7" fill="none" stroke="${m}" stroke-width="4"/>`},
+  butterfly:{b:'M54 94L56 26L70 10L72 94Z', v:'M62 90L63 26L68 18L67 90Z',
+    h:m => `<path d="M50 96L62 98L46 192L34 190Z" fill="#17181c" stroke="${m}" stroke-width="2"/><path d="M62 98L76 96L88 190L76 192Z" fill="#17181c" stroke="${m}" stroke-width="2"/><ellipse cx="46" cy="140" rx="3" ry="14" fill="#30323a" transform="rotate(9 46 140)"/><ellipse cx="78" cy="140" rx="3" ry="14" fill="#30323a" transform="rotate(-9 78 140)"/><circle cx="56" cy="98" r="3" fill="${m}"/><circle cx="70" cy="98" r="3" fill="${m}"/>`},
+  gut:{b:'M50 96L52 32Q58 10 80 6Q74 22 76 40L72 44Q66 46 70 54L70 96Z', v:'M58 92L60 34Q63 18 74 12L66 92Z',
+    h:m => `<rect x="42" y="94" width="38" height="7" rx="3" fill="${m}"/><rect x="49" y="101" width="24" height="72" rx="8" fill="#17181c"/><path d="M52 118h18M52 136h18M52 154h18" stroke="#2c2e35" stroke-width="2"/><rect x="47" y="171" width="28" height="10" rx="4" fill="${m}"/>`},
+  kukri:{b:'M54 98C44 70 50 40 66 22C76 12 90 16 92 26C88 44 76 60 72 98Z', v:'M60 94C54 70 58 46 70 30C76 24 84 24 86 30C80 48 70 62 68 94Z',
+    h:m => `<circle cx="63" cy="96" r="4" fill="#000"/><path d="M52 98L74 98L72 170Q74 184 63 186Q52 184 54 170Z" fill="#2a1d14" stroke="${m}" stroke-width="1.5"/><path d="M56 114h14M56 130h14M56 146h14" stroke="#1a120c" stroke-width="2"/>`},
+  adagas:{b:'M44 128Q50 64 62 20Q74 64 80 128Z', v:'M58 124Q60 70 62 28Q64 70 66 124Z',
+    h:m => `<rect x="30" y="128" width="64" height="26" rx="13" fill="#17181c" stroke="${m}" stroke-width="2"/><path d="M44 134v14M54 134v14M64 134v14M74 134v14M84 134v14" stroke="#2c2e35" stroke-width="2"/>`, par:true}};
+function knifeSVG(faca, skin, cls = ''){
+  const K = KN[faca] || KN.karambit, D = SKIN_DEF[skin] || SKIN_DEF.aco, u = 'k' + (++SVU);
+  const lam = `<linearGradient id="g${u}" x1="0" y1="0" x2="1" y2=".3">${D.g.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient><clipPath id="c${u}"><path d="${K.b}"/></clipPath>`;
+  const uma = `<path d="${K.b}" fill="url(#g${u})"/><g clip-path="url(#c${u})">${D.o}<path d="${K.v}" fill="#fff" fill-opacity=".22"/></g><path d="${K.b}" fill="none" stroke="#000" stroke-opacity=".45"/>${K.h(D.metal)}`;
+  return `<svg class="kimg ${cls}" viewBox="0 0 120 200" role="img" aria-label="${esc((FACAS.find(f => f.id === faca) || {}).nome || '')}"><defs>${lam}</defs>${K.par ? `<g transform="translate(18 14) rotate(8 60 100)" opacity=".85">${uma}</g>` : ''}${uma}</svg>`;
+}
+/* Itens do baú: cada faca é única (tipo + skin + float) */
+function facasMinhas(){
+  if (!Array.isArray(S.sys.facas)){ S.sys.facas = skinsMeusAntigo().map(sk => ({id:'f' + uid(), faca:'karambit', skin:sk, ...skinInfo(sk), ts:Date.now()}));
+    const eq = S.sys.facas.find(x => x.skin === (SKIN_MIG[S.sys.skin] || S.sys.skin)) || S.sys.facas[0]; S.sys.faEq = eq && eq.id; setTimeout(() => Store.persistLocal(), 0); }
+  return S.sys.facas;
+}
+function eqItem(){ const F = facasMinhas(); return F.find(x => x.id === S.sys.faEq) || F[0] || {id:'', faca:'karambit', skin:'aco', float:.2, seed:1}; }
+const itemNome = it => `${(FACAS.find(f => f.id === it.faca) || FACAS[6]).nome} | ${(SKINS.find(k => k.id === it.skin) || SKINS[0]).nome}`;
+const itemCor = it => RAR_COR[(FACAS.find(f => f.id === it.faca) || FACAS[6]).tier];
+function sorteia(tab){ let x = Math.random() * tab.reduce((a, t) => a + t[1], 0); for (const [v, p] of tab){ x -= p; if (x <= 0) return v; } return tab[0][0]; }
+/* Personagem desenhado (original), 4 estágios */
+function characterSVG(st, it, modo = 'full'){
+  const u = 'c' + (++SVU), sw = [74, 80, 90, 94][st - 1], L = 150 - sw, R = 150 + sw, pele = '#9a6644', som = '#7a4c30', cab = '#141418';
+  const roupa = st <= 2 ? '#16171d' : '#1b1a26', luva = st >= 2 ? '#1a1a1f' : pele, acc = st >= 3 ? '#8a4dff' : '#3fb4ff';
+  let bg = '';
+  if (modo === 'full'){
+    bg = `<rect width="300" height="400" fill="url(#bg${u})"/>`;
+    if (st <= 2) bg += [[12,60,58,40],[232,48,56,46],[240,150,50,36],[10,170,48,34]].concat(st === 2 ? [[16,250,52,44],[236,232,52,50]] : []).map(([x,y,w,h]) => `<g opacity=".85"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#3fb4ff" fill-opacity=".08" stroke="#3fb4ff" stroke-opacity=".7"/><path d="M${x+6} ${y+10}h${w-20}M${x+6} ${y+18}h${w-28}M${x+6} ${y+26}h${w-16}" stroke="#3fb4ff" stroke-opacity=".5"/></g>`).join('') + (st === 2 ? '<circle cx="262" cy="257" r="14" fill="none" stroke="#3fb4ff" stroke-opacity=".7"/><circle cx="262" cy="257" r="6" fill="none" stroke="#3fb4ff" stroke-opacity=".7"/>' : '');
+    if (st === 3) bg += '<g fill="#6a2cff" opacity=".35"><path d="M20 400C10 330 40 300 30 240C55 290 60 330 70 400Z"/><path d="M280 400C290 320 255 300 268 230C240 280 236 340 228 400Z"/><path d="M40 260C30 210 60 190 50 140C70 180 70 220 62 262Z"/></g>';
+    if (st === 4) bg += [[30,150],[78,128],[222,128],[270,150]].map(([x,y]) => `<g opacity=".8"><path d="M${x-22} 400L${x-20} ${y+40}Q${x} ${y-14} ${x+20} ${y+40}L${x+22} 400Z" fill="#120d1e"/><circle cx="${x-6}" cy="${y+30}" r="2.2" fill="#b07cff"/><circle cx="${x+6}" cy="${y+30}" r="2.2" fill="#b07cff"/><path d="M${x+26} 400V${y-20}" stroke="#2a2238" stroke-width="2"/><path d="M${x+22} ${y-12}L${x+26} ${y-30}L${x+30} ${y-12}Z" fill="#2a2238"/></g>`).join('') + '<rect y="300" width="300" height="100" fill="url(#fog' + u + ')"/>';
+  }
+  const capa = st >= 3 ? `<path d="M${L-4} 204Q${L-40} 300 ${L-50} 400L${R+50} 400Q${R+40} 300 ${R+4} 204Z" fill="#0d0b14" stroke="${acc}" stroke-opacity=".6" stroke-width="2"/>` : '';
+  const torso = `<path d="M150 188C${150-sw*.6} 188 ${L} 196 ${L} 230L${L+8} 400L${R-8} 400L${R} 230C${R} 196 ${150+sw*.6} 188 150 188Z" fill="${roupa}"/>`;
+  const det = st === 1 ? `<path d="M134 190Q150 204 166 190" stroke="#0b0b0f" stroke-width="4" fill="none"/><path d="M110 260q20 10 30 40M196 250q-14 16-20 50" stroke="#262832" stroke-width="2" fill="none"/>`
+    : st === 2 ? `<path d="M134 190Q150 204 166 190" stroke="#0b0b0f" stroke-width="4" fill="none"/><path d="M${L+16} 214L${R-16} 214L${R-12} 400L${L+12} 400Z" fill="#1d2026" stroke="#2c3038"/><rect x="${L+22}" y="196" width="16" height="40" fill="#1d2026"/><rect x="${R-38}" y="196" width="16" height="40" fill="#1d2026"/>${[0,1,2].map(i => `<rect x="${L+26+i*44}" y="318" width="34" height="36" rx="3" fill="#24272e" stroke="#30343c"/>`).join('')}<path d="M${L+16} 300H${R-16}" stroke="#30343c" stroke-width="3"/><rect x="186" y="232" width="30" height="14" rx="2" fill="#3fb4ff" fill-opacity=".25"/>`
+    : `<path d="M${L+14} 212Q150 196 ${R-14} 212L${R-20} 330Q150 350 ${L+20} 330Z" fill="url(#ar${u})" stroke="${st === 4 ? '#c9a04a' : '#3a3650'}" stroke-width="2"/><path d="M150 214V330" stroke="${acc}" stroke-width="3" opacity=".9"/><path d="M${L+30} 250Q150 270 ${R-30} 250M${L+26} 290Q150 310 ${R-26} 290" stroke="${st === 4 ? '#c9a04a' : '#4a4466'}" fill="none" stroke-width="2"/><ellipse cx="${L+6}" cy="214" rx="30" ry="20" fill="#221f33" stroke="${acc}" stroke-opacity=".7" stroke-width="2"/><ellipse cx="${R-6}" cy="214" rx="30" ry="20" fill="#221f33" stroke="${acc}" stroke-opacity=".7" stroke-width="2"/>${st === 4 ? '<path d="M112 186L100 146L136 184ZM188 186L200 146L164 184Z" fill="#0f0c18" stroke="#c9a04a" stroke-width="1.5"/><circle cx="150" cy="236" r="6" fill="#b07cff"/>' : '<path d="M118 186L112 160L138 186ZM182 186L188 160L162 186Z" fill="#0f0c18" stroke="#8a4dff" stroke-width="1.5"/>'}`;
+  const bracoD = `<path d="M${R-2} 222L${R+12} 400" stroke="${roupa}" stroke-width="40" stroke-linecap="round"/>${st >= 3 ? `<path d="M${R+6} 320L${R+12} 400" stroke="#221f33" stroke-width="42"/>` : ''}`;
+  const olho = x => `<path d="M${x-10} 113Q${x} 108 ${x+9} 113Q${x} 118 ${x-10} 113Z" fill="#f3ece6"/><circle cx="${x}" cy="113" r="4.6" fill="#5a3418"/><circle cx="${x}" cy="113" r="2.2" fill="#0b0b0b"/><circle cx="${x+1.5}" cy="111.5" r="1.1" fill="#fff"/><path d="M${x-11} 113Q${x} 105 ${x+10} 113" stroke="#111" stroke-width="3" fill="none"/>`;
+  const cabeca = `<rect x="136" y="150" width="28" height="46" fill="${pele}"/><path d="M136 168Q150 182 164 168V184Q150 190 136 184Z" fill="${som}" opacity=".6"/>
+    <ellipse cx="111" cy="114" rx="7" ry="13" fill="${pele}"/><ellipse cx="189" cy="114" rx="7" ry="13" fill="${pele}"/>
+    <path d="M112 96C112 140 128 166 150 172C172 166 188 140 188 96C188 66 172 54 150 54C128 54 112 66 112 96Z" fill="${pele}"/>
+    <path d="M118 140C126 160 140 168 150 170C140 162 128 152 120 134ZM182 140C174 160 160 168 150 170C160 162 172 152 180 134Z" fill="${som}" opacity=".5"/>
+    <path d="M108 104C102 60 124 34 150 34C178 34 200 58 192 104C190 88 186 76 178 70C168 78 140 80 122 70C114 78 110 90 108 104Z" fill="${cab}"/>
+    ${[[118,58],[130,44],[146,38],[162,40],[178,48],[188,62],[112,76],[138,52],[156,50],[172,58],[124,64],[184,78]].map(([x,y]) => `<circle cx="${x}" cy="${y+3}" r="6.5" fill="${cab}"/><path d="M${x-4} ${y+1}q4-4 8 0" stroke="#30303a" fill="none" stroke-width="1.4"/>`).join('')}
+    <path d="M118 64L128 86L136 72L144 86L150 72L158 86L166 72L174 84L184 66Z" fill="${cab}"/>
+    <path d="M122 96L146 100L146 105L121 101ZM178 96L154 100L154 105L179 101Z" fill="${cab}"/>${olho(134)}${olho(166)}
+    <path d="M150 112C149 122 146 128 145 132C148 135 152 135 155 132" stroke="${som}" stroke-width="2" fill="none"/>
+    <path d="M140 148Q150 145 160 148" stroke="#4a2c1e" stroke-width="2.4" fill="none"/><path d="M143 151Q150 154 157 151" stroke="${som}" stroke-width="1.5" fill="none" opacity=".6"/>
+    ${st === 4 ? '<path d="M116 64L122 34L132 54L140 24L150 50L160 24L168 54L178 34L184 64Z" fill="#15121f" stroke="#c9a04a" stroke-width="1.5"/><circle cx="150" cy="54" r="4" fill="#b07cff"/>' : ''}`;
+  const kx = 80, ky = 180, faca = it ? `<svg x="${kx}" y="${ky}" width="106" height="176" viewBox="0 0 120 200" overflow="visible">${knifeSVG(it.faca, it.skin).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>` : '';
+  const bracoE = `<path d="M${L+4} 222L${L+12} 318" stroke="${roupa}" stroke-width="38" stroke-linecap="round"/><path d="M${L+12} 318L122 302" stroke="${st >= 3 ? '#221f33' : roupa}" stroke-width="32" stroke-linecap="round"/>`;
+  const punho = `<rect x="106" y="282" width="38" height="36" rx="11" fill="${luva}"/><path d="M110 292h30M110 300h30M110 308h30" stroke="#000" stroke-opacity=".35" stroke-width="2"/><path d="M106 288Q118 276 136 284" stroke="${luva}" stroke-width="9" stroke-linecap="round" fill="none"/>${st >= 2 ? `<path d="M110 292h4M110 300h4M110 308h4" stroke="${pele}" stroke-width="3"/>` : ''}`;
+  const defs = `<defs><radialGradient id="bg${u}" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="${st >= 3 ? '#2a1450' : '#0c2448'}"/><stop offset="1" stop-color="#03050a"/></radialGradient><linearGradient id="ar${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c2a3c"/><stop offset="1" stop-color="#13121b"/></linearGradient><linearGradient id="fog${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2cff" stop-opacity="0"/><stop offset="1" stop-color="#6a2cff" stop-opacity=".35"/></linearGradient></defs>`;
+  const vb = modo === 'face' ? '82 34 136 136' : '0 0 300 400';
+  return `<svg class="chsvg st${st}" viewBox="${vb}" role="img" aria-label="Personagem estágio ${st}">${defs}${bg}${capa}${bracoD}${torso}${det}${cabeca}${modo === 'full' ? bracoE + faca + punho : ''}</svg>`;
+}
 
 function sugestaoCarga(item){
   const h = histFor(item.key); if (!h.length) return null;
@@ -2981,7 +3076,8 @@ function titulosCtx(c){
     missoes4:c.ledger.filter(e => e.tipo === 'missao' && e.todas).length, raidS:c.ledger.filter(e => e.tipo === 'raid' && e.rank === 'S').length, provas:(S.sys.provasHist||[]).filter(p => p.ok).length};
 }
 const TITULOS = [
-  ['laminas','Colecionador de Lâminas','Desbloqueie as 4 skins da karambit.', x => skinsMeus().length >= 4],
+  ['laminas','Colecionador de Lâminas','Tenha as 4 skins.', x => skinsMeus().length >= 4],
+  ['armeiro','Mestre Armeiro','Tenha os 7 tipos de faca.', x => new Set(facasMinhas().map(f => f.faca)).size >= 7],
   ['general','General das Sombras','Desperte os 5 soldados de sombra.', x => soldados().every(s => s.ok)],
   ['roxo','Matador do Titã Roxo','Derrote o Titã Roxo que Retorna 10 vezes.', x => S.sessoes.filter(s => s.boss && s.boss.tipo === 'inf2' && s.boss.derrotado).length >= 10],
   ['soberano','Soberano','Chegue ao estágio 4 do avatar.', x => estagio() >= 4],
@@ -3030,9 +3126,9 @@ function invHoje(){ const h = S.sys.invHoje; return h && h.k === dayKey(Date.now
 function equipBonus(eq){ return eq.map(x => { const t = EQUIP[x.tipo] || EQUIP.outro; return `<p class="sys-m"><b class="neon">${esc(t[1])}</b> · ${esc(x.nome)}: ${esc(t[2])}</p>`; }).join(''); }
 function vInv(){
   const inv = S.sys.inv || [], hoje = invHoje(), eq = inv.filter(x => hoje.includes(x.id));
-  const ke = SKINS.find(x => x.id === skinEq());
+  const ke = eqItem();
   return `<h1>Inventário</h1>
-  <section class="sysw"><p class="sys-h">[ ARMA EQUIPADA ]</p><div class="invk">${knifeImg(ke.id)}<div><b>${esc(ke.nome)}</b><small style="color:${RAR_COR[ke.rar]}">${ke.rar.toUpperCase()} · ${desgasteNome(skinInfo(ke.id).float)}</small><button class="btn sm" data-act="nav" data-v="sistema">Trocar no Arsenal</button></div></div></section>
+  <section class="sysw"><p class="sys-h">[ ARMA EQUIPADA ]</p><div class="invk">${knifeSVG(ke.faca, ke.skin)}<div><b>${esc(itemNome(ke))}</b><small style="color:${itemCor(ke)}">${desgasteNome(ke.float)} · float ${(+ke.float).toFixed(3)}</small><button class="btn sm" data-act="nav" data-v="sistema">Trocar no Arsenal</button></div></div></section>
   <section class="sysw"><p class="sys-h">[ INVENTÁRIO DO CAÇADOR ]</p><p class="sys-m">Cadastre seus equipamentos e marque os que vai usar hoje. Os bônus são só estéticos: a força de verdade vem do treino.</p>
     ${inv.length ? inv.map(x => { const t = EQUIP[x.tipo] || EQUIP.outro, on = hoje.includes(x.id);
       return `<div class="mis${on?' ok':''}"><button class="mk" data-act="invEq" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="Equipar ${esc(x.nome)} hoje">${on?'✓':''}</button>
@@ -4422,14 +4518,17 @@ const ACTS = {
   semDia: t => { S.semDia = +t.dataset.d; render(); },
   semCopia: t => { const d = +t.dataset.d, src = (S.dieta.semana || {})[d] || {}; if (!confirm(`Copiar o cardápio de ${DOW_NOME[d]} para todos os dias? Os outros dias serão substituídos.`)) return;
     S.dieta.semana = Object.fromEntries([0,1,2,3,4,5,6].map(i => [i, {...src}])); Store.persistLocal(); render(); toast('Cardápio copiado para a semana.'); },
-  skinEq: t => { S.sys.skin = t.dataset.k; Store.persistLocal(); render(); toast('Karambit equipada.'); },
-  perfilAvatar: () => { LS.set('bb_perfil_modo', 'avatar'); render(); try { $('#lock-m').innerHTML = avatarHTML('lock'); } catch(e){} toast('Perfil usando a arte do avatar.'); },
-  abreCaixa: () => { if (!caixas().disp) return; let tot = SKINS.reduce((a, k) => a + RAR_PESO[k.rar], 0), x = Math.random() * tot, k = SKINS[0];
-    for (const sk of SKINS){ x -= RAR_PESO[sk.rar]; if (x <= 0){ k = sk; break; } }
-    const meu = skinsMeus(), dup = meu.includes(k.id); S.sys.skins = dup ? meu : [...meu, k.id];
-    if (!dup) S.sys.skinInfo = {...(S.sys.skinInfo || {}), [k.id]:{float:Math.round(Math.random() * 1000) / 1000 * (k.rar === 'lendária' ? .2 : .6), seed:Math.floor(Math.random() * 1000)}}; S.sys.caixaLog = [...(S.sys.caixaLog || []), {ts:Date.now(), skin:k.id, dup}];
-    if (!dup) S.sys.skin = k.id; Store.persistLocal(); render();
-    SYS_Q.push({t:'CAIXA ABERTA', big:k.nome, art:`<div class="vitk">${knifeImg(k.id)}</div>`, sub:dup ? `Skin ${k.rar} repetida: convertida em +20 XP.` : `Nova skin ${k.rar} da karambit! Já equipada.`}); sysPopNext(); },
+  skinEq: t => { S.sys.faEq = t.dataset.k; Store.persistLocal(); render(); toast('Faca equipada.'); },
+  perfilAvatar: () => { LS.set('bb_perfil_modo', 'avatar'); render(); try { $('#lock-m').innerHTML = avatarHTML('lock'); } catch(e){} toast('Perfil usando o personagem.'); },
+  abreCaixa: () => { if (!caixas().disp) return;
+    const roll = () => ({faca:sorteia(FACAS.map(f => [f.id, f.p])), skin:sorteia(Object.entries(SKIN_P))});
+    const w = roll(), skin = SKINS.find(k => k.id === w.skin), it = {id:'f' + uid(), ...w, float:Math.round(Math.random() * (w.skin === 'solar' ? .2 : .6) * 1000) / 1000, seed:Math.floor(Math.random() * 1000), ts:Date.now()};
+    S.sys.facas = [...facasMinhas(), it]; S.sys.caixaLog = [...(S.sys.caixaLog || []), {ts:Date.now(), item:it.id}]; Store.persistLocal();
+    const fila = Array.from({length:32}, (_, i) => i === 27 ? it : roll());
+    SYS_Q.push({t:'BAÚ ABERTO', big:'…', art:`<div class="roleta"><i class="mira"></i><div class="roleta-in">${fila.map(x => `<span style="--rc:${itemCor(x)}">${knifeSVG(x.faca, x.skin)}</span>`).join('')}</div></div>`, sub:'Girando…'}); sysPopNext();
+    requestAnimationFrame(() => setTimeout(() => { const ro = $('#syspop .roleta'), inn = $('#syspop .roleta-in'); if (!ro || !inn) return;
+      inn.style.transform = `translateX(-${27 * 86 - (ro.clientWidth / 2 - 43) + Math.round(Math.random() * 50 - 25)}px)`;
+      setTimeout(() => { const h = $('#syspop h2'), p = $('#syspop h2 + p'); if (h) h.textContent = itemNome(it); if (p) p.textContent = `${(FACAS.find(f => f.id === it.faca) || {}).tier.toUpperCase()} · ${desgasteNome(it.float)} · float ${it.float.toFixed(3)}. Equipe no Arsenal.`; render(); }, 4300); }, 60)); },
   repOntem: t => { const k = S.diaSel || dayKey(Date.now()), ont = ((S.diario[diaOntem()] || {}).refeicoes || {})[t.dataset.r] || []; if (!ont.length) return;
     const doc = clone(dayDoc(k)); doc.refeicoes = doc.refeicoes || {}; doc.refeicoes[t.dataset.r] = (doc.refeicoes[t.dataset.r] || []).concat(copiaItens(ont)); saveDay(doc); toast('Refeição de ontem repetida.'); },
   repDia: () => { const k = S.diaSel || dayKey(Date.now()), ont = (S.diario[diaOntem()] || {}).refeicoes || {}; if (!Object.values(ont).some(x => x.length)){ toast('Ontem não tem refeições registradas.'); return; }
