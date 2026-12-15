@@ -642,6 +642,7 @@ body.sys-theme #rest #rs-eye{color:var(--s-a1);letter-spacing:.14em}
 .dqw .dq{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(var(--s-r1),.12)}.dq i{font-style:normal;text-align:center;color:var(--s-t3)}.dq span{display:flex;flex-direction:column;min-width:0}.dq b{font-size:.86rem}.dq small{font-size:.7rem;color:var(--s-t3)}.dq em{font-style:normal;font-size:.66rem;color:var(--s-t3);text-transform:uppercase}.dq.ok i,.dq.ok em{color:#00e5a0}.dq.breve i,.dq.breve em{color:#ffd36b}.dq.risco i,.dq.risco em{color:#ff4d5e}.dq.risco{background:rgba(255,77,94,.06)}.dq-ritmo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0;font-size:.72rem;color:var(--s-t3);text-align:center}.dq-ritmo b{display:block;color:var(--s-t2);font-size:.86rem}.dq-ritmo .neg{color:#ff4d5e}.dq-rec{border-left:2px solid #ffd36b;padding-left:8px}.gate-hp{margin:0 0 8px}.gate-hp>span{font:700 .78rem var(--f-mono);color:#ffb3b3}.nota5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .volg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.volg span{display:flex;gap:5px;align-items:center;font-size:.72rem;border:1px solid rgba(var(--s-r1),.3);border-radius:4px;padding:3px 7px}.volg b{color:var(--s-a2)}.volg .alto{border-color:#ff4d5e}.volg .alto b{color:#ff4d5e}.volg .baixo{border-color:#ffd36b}.volg .baixo b{color:#ffd36b}.wk-tools{margin-bottom:8px}.wk-tools summary{cursor:pointer;list-style:none}.wk-tools .row{gap:6px;align-items:center;font-size:.8rem;margin:6px 0}
 html.roxo{--s-a1:#8a4dff;--s-a2:#b07cff;--s-a3:#6a2cff;--s-a4:#c9a6ff;--s-t1:#d4b8ff;--s-t4:#e0b3ff;--s-r1:138,77,255;--s-r2:176,124,255}html.roxo1{--s-a1:#5a6bff;--s-a2:#7f9bff;--s-a4:#a8b8ff;--s-r1:90,107,255}.avbox{display:flex;justify-content:center}.avsys{width:180px;height:225px}.avsys .aura{animation:avpulse 3s ease-in-out infinite}.avsys .olho{animation:avblink 5s infinite}@keyframes avpulse{50%{opacity:.6}}@keyframes avblink{0%,96%,100%{opacity:1}98%{opacity:.1}}.hpbar.roxa i{background:linear-gradient(90deg,#00a8ff,#8a4dff)}.arco small{color:var(--s-t3);font-size:.7rem}.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.skin{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid rgba(var(--s-r1),.25);border-radius:6px;background:transparent;color:inherit;font-size:.7rem}.skin span{width:34px;height:10px;border-radius:6px 20px 2px 20px}.skin.on{border-color:var(--s-a2);box-shadow:0 0 10px rgba(var(--s-r1),.4)}.skin.lock{opacity:.35}.soldado svg{width:34px;height:34px}.soldado:not(.ok){filter:grayscale(1);opacity:.5}.pop:not(.warn){animation:lvin .6s cubic-bezier(.2,1.4,.4,1)}.pop:not(.warn) h2{animation:lvglow 1.6s ease-out}@keyframes lvin{from{transform:scale(.6);opacity:0}}@keyframes lvglow{0%{text-shadow:0 0 30px var(--s-a2);letter-spacing:.2em}100%{text-shadow:0 0 6px rgba(var(--s-r1),.4)}}
+.ftmp{display:flex;gap:8px;align-items:center;margin:6px 0}.ftmp img{width:56px;height:56px;object-fit:cover;border-radius:6px}.ftmp small{font-size:.7rem;color:var(--s-t3)}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1032,7 +1033,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '33 · 15/12';
+const APP_VER = '34 · 15/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1873,6 +1874,28 @@ function avSysHTML(){
     ${sd.map(x => `<div class="led"><span class="soldado${x.ok ? ' ok' : ''}">${chefeSVG({id:x.b.forma, c1:'#3b1670', c2:'#05050a', olho:'#b07cff'})}</span><span><b>${x.ok ? esc(x.nome) : '??? (' + esc(x.b.nome) + ')'}</b><small>${x.ok ? 'Despertado: marcha ao seu lado' : `Derrote ${Math.min(x.n, 3)}/3 vezes para despertar`}</small></span></div>`).join('')}</section>`;
 }
 
+
+/* ===================== FOTOS DE COMIDA TEMPORÁRIAS + PLANO SEMANAL ===================== */
+/* Fotos de comida ficam só neste aparelho e somem sozinhas em 6 h. Fotos de evolução e de perfil continuam salvas. */
+const FOTO_TMP_H = 6;
+function fotoTmp(){ const lim = Date.now() - FOTO_TMP_H * 3600e3, T = LS.get('bb_foto_tmp', {}) || {}, out = {}; let mudou = false;
+  for (const [k, v] of Object.entries(T)){ if (v && v.ts > lim) out[k] = v; else mudou = true; } if (mudou) LS.set('bb_foto_tmp', out); return out; }
+function fotoTmpSet(k, thumb){ const T = fotoTmp(); T[k] = {thumb, ts:Date.now()}; if (!LS.set('bb_foto_tmp', T)){ LS.set('bb_foto_tmp', {[k]:T[k]}); } }
+const DOW_NOME = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+function planoDe(rid, k){ const dow = new Date((k || dayKey(Date.now())) + 'T12:00').getDay(), sem = (S.dieta.semana || {})[dow] || {}; return (sem[rid] || '').trim() || ((S.dieta.refeicoes.find(r => r.id === rid) || {}).plano || ''); }
+function semanaHTML(){
+  const d = S.semDia != null ? S.semDia : new Date().getDay(), sem = (S.dieta.semana || {})[d] || {};
+  return `<section class="card"><h2>Plano da semana</h2><p class="note">Opcional: escreva um cardápio diferente por dia. Em branco, vale o plano padrão de cada refeição. O "Comi o plano" e a lista de compras usam este plano.</p>
+    <div class="tabs">${DOW_NOME.map((n, i) => `<button class="${i === d ? 'on' : ''}" data-act="semDia" data-d="${i}">${n}</button>`).join('')}</div>
+    ${S.dieta.refeicoes.map(r => `<div class="field"><label>${esc(r.hora || '')} ${esc(r.nome)}</label><textarea class="input" data-sem="${esc(r.id)}" data-d="${d}" placeholder="${esc(r.plano || 'Igual ao plano padrão')}">${esc(sem[r.id] || '')}</textarea></div>`).join('')}
+    <div class="grid2"><button class="btn sm" data-act="semCopia" data-d="${d}">Copiar ${DOW_NOME[d]} para todos os dias</button><button class="btn sm" data-act="compras" data-plano="1">🛒 Compras do plano</button></div></section>`;
+}
+function comprasPlano(){
+  const soma = {};
+  for (let d = 0; d < 7; d++) for (const r of S.dieta.refeicoes){ const k = dayKey(addDays(weekStart(Date.now()), d)); for (const i of parseMeal(planoDe(r.id, k))){ if (i.desconhecido) continue; const n = norm(i.nome); soma[n] = soma[n] || {nome:i.nome, g:0}; soma[n].g += +i.g || 0; } }
+  return {dias:7, itens:Object.values(soma).sort((a, b) => b.g - a.g)};
+}
+
 function sugestaoCarga(item){
   const h = histFor(item.key); if (!h.length) return null;
   const last = h[h.length-1]; const sets = last.sets.filter(s => (+s.kg||0) > 0 && (+s.reps||0) > 0);
@@ -2669,10 +2692,11 @@ function vHoje(){
   h += D.refeicoes.map(r => {
     const items = (doc.refeicoes||{})[r.id] || []; const st = sumItems(items);
     return `<section class="card meal"><div class="between"><div><p class="eyebrow">${esc(r.hora||'')}</p><h2>${esc(r.nome)}</h2></div><b class="mono kc">${Math.round(st.kcal)} kcal</b></div>
-      ${r.plano ? `<p class="note">Plano: ${esc(r.plano)}</p>` : ''}
+      ${planoDe(r.id, k) ? `<p class="note">Plano: ${esc(planoDe(r.id, k))}</p>` : ''}
+      ${(() => { const f = fotoTmp()[k + '@' + r.id]; return f ? `<div class="ftmp"><img src="${esc(f.thumb)}" alt="Foto da refeição"><small>Foto temporária · some em ${Math.max(1, Math.ceil((f.ts + FOTO_TMP_H * 3600e3 - Date.now()) / 3600e3))} h</small></div>` : ''; })()}
       ${items.length ? `<div class="flist">${items.map(i => `<button class="fitem" data-act="foodInfo" data-r="${esc(r.id)}" data-i="${esc(i.id)}"><span><b>${esc(i.nome)}</b><small>${fmt(i.g)} g${i.fonte==='ia'?' · IA':''}</small></span><span class="mono"><b>${Math.round(i.kcal)} kcal</b><small>P ${fmt(i.p)} · C ${fmt(i.c)} · G ${fmt(i.gd)}</small></span></button>`).join('')}</div>
         <p class="mono note">Total: P ${fmt(st.p)} g · C ${fmt(st.c)} g · G ${fmt(st.gd)} g</p>` : ''}
-      <div class="row"><button class="btn sm primary" data-act="addFood" data-r="${esc(r.id)}">${IC.plus}O que comi</button>${r.plano?`<button class="btn sm" data-act="ateplan" data-r="${esc(r.id)}">${IC.check}Comi o plano</button>`:''}${((S.diario[diaOntem()] || {}).refeicoes || {})[r.id]?.length ? `<button class="btn sm" data-act="repOntem" data-r="${esc(r.id)}">↺ Repetir ontem</button>` : ''}<button class="btn sm" data-act="favAbrir" data-r="${esc(r.id)}">★ Favoritos</button>${items.length ? `<button class="btn sm ghost" data-act="copiaRef" data-r="${esc(r.id)}">Copiar para…</button>` : ''}</div></section>`;
+      <div class="row"><button class="btn sm primary" data-act="addFood" data-r="${esc(r.id)}">${IC.plus}O que comi</button>${planoDe(r.id, k)?`<button class="btn sm" data-act="ateplan" data-r="${esc(r.id)}">${IC.check}Comi o plano</button>`:''}${((S.diario[diaOntem()] || {}).refeicoes || {})[r.id]?.length ? `<button class="btn sm" data-act="repOntem" data-r="${esc(r.id)}">↺ Repetir ontem</button>` : ''}<button class="btn sm" data-act="favAbrir" data-r="${esc(r.id)}">★ Favoritos</button>${items.length ? `<button class="btn sm ghost" data-act="copiaRef" data-r="${esc(r.id)}">Copiar para…</button>` : ''}</div></section>`;
   }).join('') + `<div class="grid2"><button class="btn" data-act="repDia">↺ Repetir o dia de ontem</button><button class="btn" data-act="compras">🛒 Lista de compras</button></div>`;
   return h;
 }
@@ -2690,6 +2714,7 @@ function vPlano(){
     <p class="note">As metas ideais dependem de você: o melhor é definir com uma nutricionista. Tudo aqui salva sozinho.</p></section>
   <section class="card"><div class="between"><div><h2>Refeições por dia</h2><p class="note">Plano somado: ≈ ${Math.round(totPlano.kcal)} kcal · P ${fmt(totPlano.p,0)} g · C ${fmt(totPlano.c,0)} g · G ${fmt(totPlano.gd,0)} g</p></div>
     <div class="stepper"><button data-act="nMeals" data-d="-1" aria-label="Menos refeições">−</button><b>${D.refeicoes.length}</b><button data-act="nMeals" data-d="1" aria-label="Mais refeições">+</button></div></div></section>
+  ${semanaHTML()}
   ${D.refeicoes.map((r,i) => { const pl = parseMeal(r.plano); const st = sumItems(pl); const unk = pl.filter(x=>x.desconhecido);
     return `<section class="card"><div class="grid2"><div class="field"><label for="rn-${i}">Refeição</label><input class="input" id="rn-${i}" data-rm="nome" data-i="${i}" value="${esc(r.nome)}"></div>
       <div class="field"><label for="rh-${i}">Horário</label><input class="input" type="time" id="rh-${i}" data-rm="hora" data-i="${i}" value="${esc(r.hora||'')}"></div></div>
@@ -2702,6 +2727,7 @@ function openAddFood(rid, preset){
   openSheet(`${sheetHead('O que você comeu?', esc(r.nome))}
     <div class="field"><label for="fd-txt">Escreva os alimentos e as quantidades</label>
       <textarea class="input" id="fd-txt" placeholder="Ex.: 100g de arroz, 1 concha de feijão, 120g de frango, salada">${esc(preset||'')}</textarea></div>
+    ${Store.ai && Store.aiImages ? `<label class="btn block" for="fd-foto">${IC.camera}Foto do prato (IA)</label><input type="file" id="fd-foto" accept="image/*" capture="environment" data-in="fotoPrato" data-r="${esc(rid)}" hidden><div id="fd-ia"></div>` : ''}
     ${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="btn block" data-act="vozFood">🎤 Falar o que comi</button>` : '<p class="note">Dica: no iPhone, toque no 🎤 do teclado para ditar.</p>'}
     <p class="note">Vale grama (30g), unidade (2 ovos), colher, concha, escumadeira, fatia, copo, scoop… Separe por vírgula.</p>
     <div class="grid2"><button class="btn primary" data-act="calcFood" data-r="${esc(rid)}">${IC.spark}Calcular</button><button class="btn" data-act="scanAbrir" data-r="${esc(rid)}">${IC.camera}Código de barras</button></div>
@@ -3221,7 +3247,7 @@ async function falarLocal(txt){
 /* =========================================================
    IA · MENTOR (chat com o Claude: texto, fotos e voz)
    ========================================================= */
-const MENTOR = {msgs:LS.get('bb_mentor', []), busy:false, img:null, ctrl:null, tts:undefined, falando:false};
+const MENTOR = {msgs:(LS.get('bb_mentor', []) || []).map(m => m.foto && (m.ts || 0) < Date.now() - 6 * 3600e3 ? (({foto, ...r}) => ({...r, fotoExp:true}))(m) : m), busy:false, img:null, ctrl:null, tts:undefined, falando:false};
 const mentorNome = () => (S.sys.mentorNome || 'SISTEMA').toUpperCase();
 /* personagem original: caçador encapuzado de olhos azuis num hexágono neon */
 const MENTOR_SVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="mt-bg" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#0e2c4e"/><stop offset="1" stop-color="#04070d"/></radialGradient>
@@ -3238,7 +3264,7 @@ function mentorAvatar(){
 }
 function mentorAnim(){ const a = $('#mentor-av'); if (a) a.classList.toggle('talking', MENTOR.falando); }
 function mentorSalvar(){
-  let fotos = 0; const out = MENTOR.msgs.slice(-40).reverse().map(m => { if (m.foto && ++fotos > 8) { const {foto, ...r} = m; return r; } return m; }).reverse();
+  const lim = Date.now() - FOTO_TMP_H * 3600e3; let fotos = 0; const out = MENTOR.msgs.slice(-40).reverse().map(m => { if (m.foto && (++fotos > 8 || (m.ts || 0) < lim)) { const {foto, ...r} = m; return {...r, fotoExp:true}; } return m; }).reverse();
   MENTOR.msgs = out; if (!LS.set('bb_mentor', out)) LS.set('bb_mentor', out.map(({foto, ...r}) => r));
 }
 function mentorContexto(){
@@ -4318,6 +4344,9 @@ const ACTS = {
     const ok = await duoPushInscrever(true).catch(() => false);
     if (!ok){ toast(Notification.permission === 'denied' ? 'Notificações bloqueadas. Libere nas configurações do navegador para este site.' : 'Não consegui ativar agora. Tente de novo.'); return; }
     LS.set('bb_duo_push', true); openSettings(); toast('Pronto! Você vai receber os incentivos no celular. 🔔'); },
+  semDia: t => { S.semDia = +t.dataset.d; render(); },
+  semCopia: t => { const d = +t.dataset.d, src = (S.dieta.semana || {})[d] || {}; if (!confirm(`Copiar o cardápio de ${DOW_NOME[d]} para todos os dias? Os outros dias serão substituídos.`)) return;
+    S.dieta.semana = Object.fromEntries([0,1,2,3,4,5,6].map(i => [i, {...src}])); Store.persistLocal(); render(); toast('Cardápio copiado para a semana.'); },
   skinEq: t => { S.sys.skin = t.dataset.k; Store.persistLocal(); render(); },
   abreCaixa: () => { if (!caixas().disp) return; let tot = SKINS.reduce((a, k) => a + RAR_PESO[k.rar], 0), x = Math.random() * tot, k = SKINS[0];
     for (const sk of SKINS){ x -= RAR_PESO[sk.rar]; if (x <= 0){ k = sk; break; } }
@@ -4343,7 +4372,7 @@ const ACTS = {
   favUsar: t => { const f = (S.sys.favs || [])[+t.dataset.i]; if (!f) return; const doc = clone(dayDoc(S.diaSel || dayKey(Date.now()))); doc.refeicoes = doc.refeicoes || {}; doc.refeicoes[t.dataset.r] = (doc.refeicoes[t.dataset.r] || []).concat(copiaItens(f.itens)); closeSheet(); saveDay(doc); toast(f.nome + ' adicionado.'); },
   favDel: t => { if (!confirm('Apagar este favorito?')) return; S.sys.favs = (S.sys.favs || []).filter((_, i) => i !== +t.dataset.i); Store.persistLocal(); closeSheet(); toast('Favorito apagado.'); },
   recUsar: t => { const x = (window._REC || [])[+t.dataset.i]; if (!x) return; const doc = clone(dayDoc(S.diaSel || dayKey(Date.now()))); doc.refeicoes = doc.refeicoes || {}; doc.refeicoes[t.dataset.r] = (doc.refeicoes[t.dataset.r] || []).concat(copiaItens(x.its)); closeSheet(); saveDay(doc); toast('Refeição adicionada.'); },
-  compras: () => { const L = listaCompras(); openSheet(`${sheetHead('Lista de compras', 'Para 7 dias')}${L.dias ? `<p class="muted">Calculada pela média dos ${L.dias} dias registrados na última semana.</p><div class="flist">${L.itens.slice(0, 40).map(i => `<label class="fitem"><span><input type="checkbox"> <b>${esc(i.nome)}</b></span><span class="mono"><b>${i.g >= 1000 ? fmt(i.g / 1000, 1) + ' kg' : Math.round(i.g) + ' g'}</b></span></label>`).join('')}</div>` : '<p class="note">Registre alguns dias de dieta para gerar a lista.</p>'}`); },
+  compras: t => { const L = t && t.dataset && t.dataset.plano ? comprasPlano() : listaCompras(); openSheet(`${sheetHead('Lista de compras', 'Para 7 dias')}${L.dias ? `<p class="muted">Calculada pela média dos ${L.dias} dias registrados na última semana.</p><div class="flist">${L.itens.slice(0, 40).map(i => `<label class="fitem"><span><input type="checkbox"> <b>${esc(i.nome)}</b></span><span class="mono"><b>${i.g >= 1000 ? fmt(i.g / 1000, 1) + ' kg' : Math.round(i.g) + ' g'}</b></span></label>`).join('')}</div>` : '<p class="note">Registre alguns dias de dieta para gerar a lista.</p>'}`); },
   vozFood: t => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return; const rec = new R(); rec.lang = 'pt-BR'; rec.interimResults = false;
     t.textContent = '🎤 Ouvindo… fale os alimentos'; rec.onresult = e => { const tx = e.results[0][0].transcript, el = $('#fd-txt'); el.value = (el.value ? el.value + ', ' : '') + tx; t.textContent = '🎤 Falar mais'; };
     rec.onerror = () => { t.textContent = '🎤 Falar o que comi'; toast('Não entendi. Tente de novo ou use o ditado do teclado.'); }; rec.onend = () => { if (/Ouvindo/.test(t.textContent)) t.textContent = '🎤 Falar o que comi'; }; rec.start(); },
@@ -4562,7 +4591,7 @@ const ACTS = {
     const cheios = Math.floor(aguaDia(doc)/cp + 1e-6); doc.aguaMl = (cheios === n ? n - 1 : n) * cp; delete doc.agua; saveDay(doc); },
   aguaAdd: t => { const k = S.diaSel || dayKey(Date.now()); const doc = clone(dayDoc(k)); doc.aguaMl = Math.max(0, aguaDia(doc) + (+t.dataset.ml)); delete doc.agua; saveDay(doc); },
   addFood: t => openAddFood(t.dataset.r),
-  ateplan: t => { const r = S.dieta.refeicoes.find(x=>x.id===t.dataset.r); if (r) openAddFood(r.id, r.plano); },
+  ateplan: t => { const r = S.dieta.refeicoes.find(x=>x.id===t.dataset.r); if (r) openAddFood(r.id, planoDe(r.id, S.diaSel || dayKey(Date.now()))); },
   calcFood: async t => {
     const txt = $('#fd-txt').value.trim(); if (!txt){ toast('Escreva o que você comeu.'); return; }
     FOOD_PREVIEW = parseMeal(txt);
@@ -4579,6 +4608,7 @@ const ACTS = {
   saveFood: t => {
     const rid = t.dataset.r; const k = S.diaSel || dayKey(Date.now()); const doc = clone(dayDoc(k));
     doc.refeicoes = doc.refeicoes || {}; doc.refeicoes[rid] = (doc.refeicoes[rid] || []).concat((FOOD_PREVIEW||[]).filter(x=>!x.desconhecido));
+    if (window._FOTO_PRATO && window._FOTO_PRATO.rid === rid){ fotoTmpSet(k + '@' + rid, window._FOTO_PRATO.thumb); window._FOTO_PRATO = null; }
     draftClear('food:' + rid); FOOD_PREVIEW = null; closeSheet(); saveDay(doc); toast('Refeição registrada!');
   },
   foodInfo: t => openFoodInfo(t.dataset.r, t.dataset.i),
@@ -4648,6 +4678,7 @@ document.addEventListener('click', e => {
 });
 let pfTimer = null;
 document.addEventListener('input', e => {
+  const sm = e.target.closest && e.target.closest('[data-sem]'); if (sm){ const d = +sm.dataset.d, W = {...(S.dieta.semana || {})}; W[d] = {...(W[d] || {}), [sm.dataset.sem]:sm.value}; S.dieta.semana = W; clearTimeout(window._semT); window._semT = setTimeout(() => Store.persistLocal(), 600); return; }
   const t = e.target;
   if (DRAFT && $('#sheet-c').contains(t)) draftSave();
   if (t.dataset && t.dataset.pf === 'nome'){ clearTimeout(pfTimer); const v = t.value.trim().slice(0,40); pfTimer = setTimeout(() => savePerfil({nome:v}), 350); return; }
@@ -4667,7 +4698,7 @@ document.addEventListener('input', e => {
   else if (k === 'bibq'){ S.bibQ = t.value; $('#biblist').innerHTML = bibList(); }
   else if (k === 'fcSlide'){ const v = t.value, top = $('#fc-top'), ln = $('#fc-line'); if (top) top.style.clipPath = `inset(0 0 0 ${v}%)`; if (ln) ln.style.left = v + '%'; }
 });
-document.addEventListener('change', e => {
+document.addEventListener('change', async e => {
   const t = e.target;
   if (DRAFT && $('#sheet-c').contains(t)) draftSave();
   const pf = t.dataset && t.dataset.pf;
@@ -4691,6 +4722,19 @@ document.addEventListener('change', e => {
   if (k === 'mentorVozId'){ S.sys.mentorVozId = t.value; Store.persistLocal(); t.blur(); return; }
   if (k === 'sysSom'){ S.sys.som = t.checked; Store.persistLocal(); if (t.checked) SFX.serie(); return; }
   if (k === 'fcA' || k === 'fcB'){ FCMP[k === 'fcA' ? 'a' : 'b'] = t.value; t.blur(); render(); return; }
+  if (k === 'fotoPrato'){ const f = t.files && t.files[0]; if (!f) return; const box = $('#fd-ia'); box.innerHTML = '<p class="note"><span class="spin"></span> A IA está olhando o prato…</p>';
+    try { const big = await compressImg(f, 1000, .8), thumb = await compressImg(f, 260, .6); window._FOTO_PRATO = {rid:t.dataset.r, thumb};
+      const j = await Store.ai.json(`Você é um nutricionista analisando a foto de uma refeição brasileira. Identifique cada alimento visível e estime a quantidade em medidas caseiras ou gramas.
+Responda SOMENTE com JSON: {"itens":[{"texto":"120g de arroz branco","confianca":0,"duvida":""}],"obs":""}
+"texto" deve estar no formato "quantidade + alimento". "confianca" vai de 0 a 100 (quão certo você está do alimento E da porção). Se houver dúvida (ex.: frango ou peixe, porção escondida), explique em "duvida" em poucas palavras. Não invente itens que não aparecem.`, {images:[await dataFile(big, 'prato.jpg')]});
+      const its = (Array.isArray(j && j.itens) ? j.itens : []).slice(0, 12).map(i => ({texto:String(i.texto || '').slice(0, 80), conf:Math.max(0, Math.min(100, parseInt(i.confianca) || 0)), duvida:String(i.duvida || '').slice(0, 120)})).filter(i => i.texto);
+      if (!its.length) throw {code:'invalid_json'};
+      const media = Math.round(its.reduce((a, i) => a + i.conf, 0) / its.length), baixa = its.filter(i => i.conf < 60);
+      box.innerHTML = `<div class="sysw"><p class="sys-h">[ ANÁLISE DA FOTO ] confiança média ${media}%</p>${its.map(i => `<div class="dq ${i.conf >= 75 ? 'ok' : i.conf >= 60 ? 'breve' : 'risco'}"><i>${i.conf >= 75 ? '✓' : i.conf >= 60 ? '~' : '?'}</i><span><b>${esc(i.texto)}</b><small>${i.conf}%${i.duvida ? ' · ' + esc(i.duvida) : ''}</small></span><em></em></div>`).join('')}
+        <p class="sys-m">${baixa.length ? `⚠ ${baixa.length} item(ns) com confiança baixa: confira e corrija a quantidade no texto acima antes de calcular.` : 'Confira as quantidades no texto acima e toque em Calcular.'} A foto some deste aparelho em ${FOTO_TMP_H} h.</p></div>`;
+      const ta = $('#fd-txt'); ta.value = (ta.value ? ta.value + ', ' : '') + its.map(i => i.texto).join(', '); ta.focus();
+    } catch(e){ box.innerHTML = ''; toast(aiErr(e)); }
+    t.value = ''; return; }
   if (k === 'corSys'){ S.sys.corSys = t.value; Store.persistLocal(); render(); return; }
   if (k === 'pesoIni' || k === 'pesoMeta'){ const v = parseFloat(String(t.value).replace(',', '.')); if (v > 30 && v < 300){ S.sys[k] = v; Store.persistLocal(); } return; }
   if (k === 'sysAlertas'){ S.sys.alertas = t.value; Store.persistLocal(); render(); return; }
