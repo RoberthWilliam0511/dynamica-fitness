@@ -672,6 +672,14 @@ svg.kimg.silh{filter:brightness(.1) drop-shadow(0 0 2px rgba(var(--s-r1),.95)) d
 .colecao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}.colecao>div{display:flex;flex-direction:column;align-items:center;border:1px solid var(--rc);border-radius:6px;padding:4px;min-width:0}.colecao svg{height:64px;width:auto}.colecao small{font-size:.6rem;text-align:center}.colecao .lock{border-style:dashed;opacity:.8}
 .odds{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.72rem;margin:6px 0}
 #syspop .pop{width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px)}.roleta{position:relative;overflow:hidden;width:100%;max-width:100%;contain:inline-size;height:120px;border:1px solid rgba(var(--s-r1),.4);border-radius:6px;background:#05070c;margin:8px 0}.roleta-in{display:flex;transition:transform 4.2s cubic-bezier(.1,.75,.15,1);will-change:transform}.roleta-in span{flex:0 0 86px;height:118px;display:flex;justify-content:center;align-items:center;border-bottom:3px solid var(--rc);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--rc) 25%,transparent))}.roleta-in svg{height:100px;width:auto}.mira{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ffd36b;z-index:2;box-shadow:0 0 8px #ffd36b}
+
+/* V37: tela de app no iPhone — cabeçalho e barra fixos, só o meio rola */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app:not([hidden]){position:fixed;inset:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+#app>.top{position:relative;top:auto;flex:0 0 auto;padding-top:env(safe-area-inset-top,0px)}
+#app>main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:44px;touch-action:pan-y}
+#app>.bottom{position:relative;flex:0 0 auto}
+.hello-m{width:56px;height:56px}.hello-m .avatar{width:56px;height:56px;border-radius:50%;border-width:2px;box-shadow:0 0 10px var(--glow)}.hello-m .mascot{width:56px}.hello{align-items:center}
 </style>
 
 <div id="bgfx" aria-hidden="true"></div>
@@ -1062,7 +1070,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '36 · 15/12';
+const APP_VER = '37 · 16/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1726,7 +1734,17 @@ function dqXP(){
     if (d.xp) out.push({ts:t + 21*3600e3, xp:d.xp, tipo:'quest', txt:`Daily Quest${d.completa ? ' COMPLETA' : ''}: ${d.refs}/${d.js.length} refeições${d.protOk ? ' · proteína fechada' : ''}${d.sono ? ' · sono registrado' : ''}${d.dormiuOk ? ' no horário' : ''}`}); }
   return out;
 }
+function playerV37(){
+  if (S.sys.v37) return; S.sys.v37 = Date.now(); const P = S.perfil;
+  P.nome = 'William'; if (!P.idade) P.idade = 19; if (!P.altura) P.altura = 187; if (!P.meta) P.meta = 4;
+  S.dieta.metaKcal = '2000'; S.dieta.metaP = '200'; if (!(+S.dieta.metaAgua >= 3.5)) S.dieta.metaAgua = '3.5';
+  if (!S.sys.pesoIni) S.sys.pesoIni = 92; if (!S.sys.pesoMeta) S.sys.pesoMeta = 80;
+  if (!S.sys.dqTreino) S.sys.dqTreino = '12:00'; if (!S.sys.dqDormir) S.sys.dqDormir = '23:45';
+  if (!S.medidas.some(m => +m.peso)) S.medidas.push({id:'m' + uid(), ts:Date.now(), peso:92});
+  Store.persistLocal();
+}
 function dqHTML(){
+  try { playerV37(); } catch(e){}
   if (!S.sys.dqInicio){ S.sys.dqInicio = Date.now(); setTimeout(() => Store.persistLocal(), 0); }
   const k = dayKey(Date.now()), d = dqDia(k), now = agoraMin(), cfg = dqCfg(), fi = filaInfo();
   const ico = {ok:'✓', breve:'⏳', pend:'•', risco:'⚠'}, lbl = {ok:'feito', breve:'em breve', pend:'pendente', risco:'em risco'};
@@ -1913,7 +1931,7 @@ function avSysHTML(){
 /* Fotos de comida ficam só neste aparelho e somem sozinhas em 6 h. Fotos de evolução e de perfil continuam salvas. */
 const FOTO_TMP_H = 6;
 function fotoTmp(){ const lim = Date.now() - FOTO_TMP_H * 3600e3, T = LS.get('bb_foto_tmp', {}) || {}, out = {}; let mudou = false;
-  for (const [k, v] of Object.entries(T)){ if (v && v.ts > lim) out[k] = v; else mudou = true; } if (mudou) LS.set('bb_foto_tmp', out); return out; }
+  const hoje = dayKey(Date.now()); for (const [k, v] of Object.entries(T)){ if (v && v.ts > lim && k.startsWith(hoje)) out[k] = v; else mudou = true; } if (mudou) LS.set('bb_foto_tmp', out); return out; }
 function fotoTmpSet(k, thumb){ const T = fotoTmp(); T[k] = {thumb, ts:Date.now()}; if (!LS.set('bb_foto_tmp', T)){ LS.set('bb_foto_tmp', {[k]:T[k]}); } }
 const DOW_NOME = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 function planoDe(rid, k){ const dow = new Date((k || dayKey(Date.now())) + 'T12:00').getDay(), sem = (S.dieta.semana || {})[dow] || {}; return (sem[rid] || '').trim() || ((S.dieta.refeicoes.find(r => r.id === rid) || {}).plano || ''); }
@@ -4116,10 +4134,10 @@ function refresh(){
     const a = document.activeElement;
     if (a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)){ S.dirty = true; return; }
     if (S.view === 'treino' && ATIVO && $('#view').children.length){ drawNav(); return; }
-    const y = window.scrollY; render(); window.scrollTo(0, y);
+    const y = $('main').scrollTop; render(); $('main').scrollTop = y;
   });
 }
-function go(v){ S.view = v; LS.set('bb_view', v); if (v !== 'fichas') S.fichaAberta = null; render(); window.scrollTo(0,0); }
+function go(v){ S.view = v; LS.set('bb_view', v); if (v !== 'fichas') S.fichaAberta = null; render(); $('main').scrollTop = 0; }
 function drawNav(){
   const items = [['home','Início',IC.home],['dieta','Dieta',IC.food],['treino','Treinar',IC.db],['sistema','Sistema',IC.trophy],['mais','Mais',IC.grid]];
   const cur = ['fichas','biblioteca','evolucao','inventario','mentor','fotos','casal'].includes(S.view) ? 'mais' : S.view;
@@ -4441,7 +4459,7 @@ const ACTS = {
   settings: () => openSettings(),
   closeSheet: () => closeSheet(),
   start: t => { closeSheet(); startWorkout(t.dataset.f); },
-  openFicha: t => { S.fichaAberta = t.dataset.f; render(); window.scrollTo(0,0); },
+  openFicha: t => { S.fichaAberta = t.dataset.f; render(); $('main').scrollTop = 0; },
   backFichas: () => { S.fichaAberta = null; render(); },
   ftab: t => { S.fichasTab = t.dataset.t; render(); },
   newFicha: () => openFichaEditor(null),
@@ -4760,7 +4778,7 @@ const ACTS = {
   },
   /* ---- Dieta ---- */
   dTab: t => { S.dietaTab = t.dataset.t; render(); },
-  goDay: t => { S.diaSel = t.dataset.k; S.dietaTab = 'hoje'; render(); window.scrollTo(0,0); },
+  goDay: t => { S.diaSel = t.dataset.k; S.dietaTab = 'hoje'; render(); $('main').scrollTop = 0; },
   dDay: t => { const cur = new Date((S.diaSel || dayKey(Date.now())) + 'T12:00:00'); cur.setDate(cur.getDate() + (+t.dataset.d));
     if (cur.getTime() > Date.now()) return; S.diaSel = dayKey(cur.getTime()); render(); },
   agua: t => { const k = S.diaSel || dayKey(Date.now()); const doc = clone(dayDoc(k)); const cp = copoMl(); const n = +t.dataset.n;
