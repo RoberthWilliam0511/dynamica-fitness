@@ -1078,7 +1078,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '41 · 17/12';
+const APP_VER = '42 · 17/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1745,25 +1745,26 @@ function dqXP(){
 const CLARA_FICHAS = [
   {id:'cl2a', letra:'IA', nome:'Inferiores A · quadríceps e glúteos', foco:'Leg press, hip thrust, extensora, abdutora, panturrilha · ~60 min', dia:1, exercicios:[
     ['Leg press 45°',3,'10-15',90,'3','Amplitude confortável. Alternativa: agachamento goblet em caixa/banco'],['Elevação pélvica (hip thrust)',3,'8-12',90,'3','Alternativa discreta: ponte de glúteo com halter'],
-    ['Cadeira extensora',2,'12-15',60,'3',''],['Cadeira abdutora',2,'15-20',60,'3',''],['Panturrilha sentada',2,'12-20',60,'3','Ou em pé']]},
+    ['Cadeira extensora',3,'12-15',60,'3',''],['Cadeira abdutora',3,'15-20',60,'3',''],['Panturrilha sentada',3,'12-20',60,'3','Ou em pé']]},
   {id:'cl2b', letra:'SA', nome:'Superiores A · costas, ombros e braços', foco:'Remada, puxada, desenvolvimento, lateral, rosca, tríceps · sem peito', dia:2, exercicios:[
-    ['Remada unilateral',3,'10-12',90,'3','Halter com apoio no banco; reps por lado'],['Puxada frontal',2,'10-15',90,'3','Na máquina'],['Desenvolvimento com halteres',2,'10-12',90,'3','Sentada'],
-    ['Elevação lateral',2,'12-20',60,'3','Com halteres'],['Rosca alternada',2,'10-15',60,'3','Com halteres'],['Tríceps testa',2,'10-15',60,'3','Com halteres; alternativa: tríceps no cabo']]},
+    ['Remada unilateral',3,'10-12',90,'3','Halter com apoio no banco; reps por lado'],['Puxada frontal',3,'10-15',90,'3','Na máquina'],['Desenvolvimento com halteres',3,'10-12',90,'3','Sentada'],
+    ['Elevação lateral',3,'12-20',60,'3','Com halteres'],['Rosca alternada',3,'10-15',60,'3','Com halteres'],['Tríceps testa',3,'10-15',60,'3','Com halteres; alternativa: tríceps no cabo']]},
   {id:'cl2c', letra:'IB', nome:'Inferiores B · posterior e glúteos', foco:'Stiff com halteres, flexora, ponte, abdução, panturrilha', dia:3, exercicios:[
     ['Stiff',3,'8-12',90,'3','Halteres leves, coluna neutra, movimento pelo quadril. Desconforto: comece pela flexora'],['Mesa flexora',3,'10-15',75,'3','Ou cadeira flexora'],
-    ['Ponte de glúteo',2,'10-15',90,'3','Ou hip thrust'],['Cadeira abdutora',2,'15-20',60,'3','Ou abdução no cabo'],['Panturrilha em pé',2,'12-20',60,'3','']]},
+    ['Ponte de glúteo',3,'10-15',90,'3','Ou hip thrust'],['Cadeira abdutora',3,'15-20',60,'3','Ou abdução no cabo'],['Panturrilha em pé',3,'12-20',60,'3','']]},
   {id:'cl2d', letra:'SB', nome:'Superiores B · costas, ombros, braços e core', foco:'Remada apoiada, crucifixo inverso, supino leve, lateral, braços, core', dia:4, exercicios:[
-    ['Remada curvada',3,'10-12',90,'3','Com halteres, apoiada no banco inclinado. Alternativa: remada sentada no cabo'],['Crucifixo inverso',2,'12-20',60,'3','Halteres apoiada ou máquina'],
-    ['Supino com halteres',2,'10-12',90,'3','Único peito da semana'],['Elevação lateral',2,'12-20',60,'3',''],['Rosca martelo',2,'10-15',60,'3',''],
-    ['Tríceps francês',2,'10-15',60,'3','Halter ou cabo'],['Prancha',2,'30-45s',60,'','Ou dead bug']]},
+    ['Remada curvada',3,'10-12',90,'3','Com halteres, apoiada no banco inclinado. Alternativa: remada sentada no cabo'],['Crucifixo inverso',3,'12-20',60,'3','Halteres apoiada ou máquina'],
+    ['Supino com halteres',3,'10-12',90,'3','Único peito da semana'],['Elevação lateral',3,'12-20',60,'3',''],['Rosca martelo',3,'10-15',60,'3',''],
+    ['Tríceps francês',3,'10-15',60,'3','Halter ou cabo'],['Prancha',3,'30-45s',60,'','Ou dead bug']]},
   {id:'cl2e', letra:'IC', nome:'Inferiores C · equilíbrio e técnica', foco:'Goblet em caixa, hip thrust, flexora, extensora, kickback, panturrilha · mais leve', dia:5, exercicios:[
-    ['Agachamento goblet',2,'8-12',90,'3','Em caixa/banco. Alternativa: leg press leve'],['Elevação pélvica (hip thrust)',2,'10-15',90,'3','Ou ponte de glúteo'],
-    ['Cadeira flexora',2,'12-15',60,'3',''],['Cadeira extensora',2,'12-15',60,'3',''],['Kickback no cabo',2,'12-20',60,'3','Reps por lado. Se der vergonha: cadeira abdutora'],['Panturrilha sentada',2,'12-20',60,'3','']]}
+    ['Agachamento goblet',3,'8-12',90,'3','Em caixa/banco. Alternativa: leg press leve'],['Elevação pélvica (hip thrust)',3,'10-15',90,'3','Ou ponte de glúteo'],
+    ['Cadeira flexora',3,'12-15',60,'3',''],['Cadeira extensora',3,'12-15',60,'3',''],['Kickback no cabo',3,'12-20',60,'3','Reps por lado. Se der vergonha: cadeira abdutora'],['Panturrilha sentada',3,'12-20',60,'3','']]}
 ].map((f, o) => ({...f, cor:CORES[o % CORES.length], ordem:o, exercicios: f.exercicios.map((e,i) => ({id:f.id+'e'+i, nome:e[0], series:e[1], reps:e[2], descanso:e[3], rir:e[4], tecnica:'Normal', obs:e[5]}))}));
 function claraV40(){
   if (PERFIL !== 'p0611') return; const P = S.perfil;
+  if (S.sys.v41clara && !S.sys.v42clara){ S.sys.v42clara = 1; CLARA_FICHAS.forEach(m => { const f = S.fichas.find(x => x.id === m.id); if (f) (f.exercicios || []).forEach(e => { const n = m.exercicios.find(y => y.id === e.id); if (n) e.series = n.series; }); }); Store.persistLocal(); }
   if (S.sys.v40clara && !S.sys.v41clara){ S.sys.v41clara = 1; S.fichas.forEach(f => { if (/^cl1/.test(f.id)) f.ordem = (+f.ordem || 0) + 20; }); P.divisao = {}; CLARA_FICHAS.forEach(f => { if (!S.fichas.some(x => x.id === f.id)){ const {dia, ...fi} = clone(f); S.fichas.push(fi); } P.divisao[f.dia] = f.id; }); P.meta = 5; S.fichas.sort(byOrdem); Store.persistLocal(); return; }
-  if (S.sys.v40clara) return; S.sys.v40clara = S.sys.v41clara = Date.now();
+  if (S.sys.v40clara) return; S.sys.v40clara = S.sys.v41clara = S.sys.v42clara = Date.now();
   P.nome = 'Clara'; P.objetivo = 'Hipertrofia'; P.meta = 5;
   if (!+S.dieta.metaKcal) S.dieta.metaKcal = '2200'; if (!+S.dieta.metaP) S.dieta.metaP = '100'; S.dieta.metaAgua = '2';
   const R = S.dieta.refeicoes, rf = (id, nome, hora) => { const r = R.find(x => x.id === id); if (r){ r.nome = nome; r.hora = hora; } else R.push({id, nome, hora, plano:''}); };
