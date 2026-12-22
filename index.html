@@ -663,7 +663,7 @@ html.roxo{--s-a1:#8a4dff;--s-a2:#b07cff;--s-a3:#6a2cff;--s-a4:#c9a6ff;--s-t1:#d4
 .bosscard{border-color:var(--bc);text-align:center}.bossnome{color:var(--bc);text-shadow:0 0 12px var(--bc);margin:4px 0;filter:brightness(1.4)}.hpbar.boss i{background:linear-gradient(90deg,#ff4d5e,#ff9f43)}
 .gate-hp.sysw{display:flex;gap:10px;align-items:center;border-color:var(--bc);padding:8px}.gate-hp>div:last-child{flex:1;min-width:0}
 .soldados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px;border:1px solid rgba(var(--s-r1),.25);border-radius:8px;min-width:0}.scard .bossart{width:96px;height:96px}.scard b{font-size:.8rem}.scard small{font-size:.66rem;color:var(--s-t3)}.scard.ok{border-color:#8a4dff;box-shadow:0 0 10px rgba(138,77,255,.35)}
-.mini{display:block;width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.mini>i{display:block;height:100%;background:#8a4dff}
+.mini{display:block;width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.mini>i{display:block;height:100%;background:var(--accent)}
 .pop .bossart.vit{animation:vitboss 1.2s ease-out}@keyframes vitboss{0%{transform:scale(1.3);filter:brightness(2)}60%{transform:scale(.9) rotate(-4deg)}100%{transform:none}}.vitk{display:flex;justify-content:center}.vitk .kimg{height:150px;width:auto;animation:lvin .7s cubic-bezier(.2,1.4,.4,1)}
 
 .chsvg{display:block;width:100%;height:auto}.hero-art{height:auto;max-width:420px;margin:0 auto}.pface{overflow:hidden;background:#05070c}.pface svg{width:100%;height:100%;display:block}
@@ -684,6 +684,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* V39: início enxuto + sem seleção azul no iPhone */
 body,#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.foco{border-color:var(--accent)}.foco h2{font-size:1.35rem;margin:2px 0 6px}.foco .btn{margin-top:10px}.rvl{padding:8px 0;border-top:1px solid var(--line);gap:12px}.rvl .input{width:92px;text-align:right}.rvb{margin:6px 0}
+.dor10{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dor10 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--fg);font-weight:700}.dor10 .on{background:var(--accent);color:#000}
+.cpl{justify-content:flex-start;text-align:left;margin-top:8px}.cpl span{flex:1;min-width:0}.cpl small{white-space:nowrap;opacity:.8}
+.cml{margin:12px 0}.cmb{position:relative;height:8px;overflow:visible;margin:6px 0}.cmb>i{border-radius:4px;background:var(--accent)}.cmb>u{position:absolute;top:-3px;height:14px;width:2px;background:var(--fg)}.premio{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:12px 0}.premio.ok{border:1px solid var(--ok)}.premio p{margin:4px 0 0}
 .lvchip{font:700 .7rem var(--f-mono,monospace);vertical-align:middle;border:1px solid var(--accent,#00a8ff);border-radius:20px;padding:2px 8px;color:var(--accent,#00a8ff)}
 .hq,.hc{cursor:pointer}.hq h2 small{font-size:.75rem;opacity:.7;margin-left:6px}.hq p,.hc p{margin:8px 0 0}.btn.big{padding:16px;font-size:1.05rem}
 .hdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}.hd{display:flex;flex-direction:column;gap:3px}.hd span{font-size:.7rem;opacity:.7}.hd b{font-size:.95rem}
@@ -1078,7 +1082,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-5);
 const clone = o => JSON.parse(JSON.stringify(o));
 /* PERFIS: cada código de acesso abre um perfil com dados próprios (chaves do localStorage com sufixo @perfil) */
-const APP_VER = '42 · 17/12';
+const APP_VER = '43 · 22/12';
 const PERFIS = {'2uhmkr':'p0511', '1f6yu6u':'p0611'};
 const LS_GLOBAL = new Set(['bb_perfil', 'bb_srv']);
 let PERFIL = (() => { try { return JSON.parse(localStorage.getItem('bb_perfil')) || null; } catch(e){ return null; } })();
@@ -1778,7 +1782,8 @@ function claraV40(){
 }
 function playerV37(){
   try { claraV40(); } catch(e){}
-  if (PERFIL !== 'p0511'){ if (S.sys.v37 && !S.sys.v39fix){ S.sys.v39fix = 1; if (S.perfil.nome === 'William') S.perfil.nome = ''; S.medidas = S.medidas.filter(m => !(+m.peso === 92 && Math.abs(m.ts - S.sys.v37) < 6e4)); ['pesoIni','pesoMeta','dqTreino','dqDormir'].forEach(k => delete S.sys[k]); Store.persistLocal(); } return; }
+  if (PERFIL !== 'p0511'){ if (S.sys.v37 && !S.sys.v39fix){ S.sys.v39fix = 1; if (S.perfil.nome === 'William') S.perfil.nome = ''; S.medidas = S.medidas.filter(m => !(+m.peso === 92 && Math.abs(m.ts - S.sys.v37) < 6e4)); ['pesoIni','pesoMeta','dqTreino','dqDormir'].forEach(k => delete S.sys[k]); Store.persistLocal(); }
+    if (PERFIL === 'p0611' && S.sys.v40clara && (!S.sys.dqTreino || !S.sys.dqDormir)){ S.sys.dqTreino = S.sys.dqTreino || '17:45'; S.sys.dqDormir = S.sys.dqDormir || '22:30'; Store.persistLocal(); } return; }
   if (S.sys.v37) return; S.sys.v37 = Date.now(); const P = S.perfil;
   P.nome = 'William'; if (!P.idade) P.idade = 19; if (!P.altura) P.altura = 187; if (!P.meta) P.meta = 4;
   S.dieta.metaKcal = '2000'; S.dieta.metaP = '200'; if (!(+S.dieta.metaAgua >= 3.5)) S.dieta.metaAgua = '3.5';
@@ -1875,7 +1880,7 @@ function treinoToolsHTML(){
   return `<details class="sysw wk-tools"><summary class="sys-h">[ PRONTIDÃO ] ${pr.nivel === 'baixa' ? '⚠ baixa' : pr.nivel === 'alta' ? '▲ alta' : 'normal'} · ferramentas</summary>
     <div class="row">Energia: ${btn('energia', 'baixa', 'Baixa')}${btn('energia', 'ok', 'Ok')}${btn('energia', 'alta', 'Alta')}</div>
     <div class="row">Dor muscular: ${btn('dor', 'nao', 'Pouca')}${btn('dor', 'alta', 'Muita')}</div>
-    <p class="sys-m">${pr.nivel === 'baixa' ? `Prontidão baixa (${pr.mot.join(', ')}): o Sistema sugere tirar 1 série dos acessórios e manter as cargas, sem buscar recorde hoje.` : pr.nivel === 'alta' ? `Prontidão alta (${pr.mot.join(', ')}): bom dia para tentar progressão de carga.` : 'Marque energia e dor; o sono vem do registro da Daily Quest.'}</p>
+    <p class="sys-m">${pr.nivel === 'baixa' ? `Prontidão baixa (${pr.mot.join(', ')}): tire 1 série dos acessórios e manter as cargas, não busque recorde hoje.` : pr.nivel === 'alta' ? `Prontidão alta (${pr.mot.join(', ')}): bom dia para tentar progressão de carga.` : 'Marque energia e dor; o sono vem do registro da Daily Quest.'}</p>
     <div class="grid2"><button class="btn sm" data-act="cortaAcess">−1 série nos acessórios</button><button class="btn sm" data-act="tempoCurto">Modo tempo curto (40 min)</button></div></details>`;
 }
 
@@ -1890,14 +1895,134 @@ function listaCompras(){
     if (tem) dias++; }
   return {dias, itens:Object.values(soma).map(x => ({...x, g:dias ? x.g / dias * 7 : 0})).sort((a, b) => b.g - a.g)};
 }
+/* objetivo de peso: -1 perder, 1 ganhar, 0 ainda não informado */
+const pesoAlvo = () => +S.sys.pesoMeta || (PERFIL === 'p0511' ? 80 : 0);
+function dirPeso(){ const a = pesoAlvo(), p = sysPeso(); return !a || !p || Math.abs(a - p) < 0.5 ? 0 : a > p ? 1 : -1; }
+function mediaKcal(n){ let d = 0, k = 0, p = 0; for (let i = 1; i <= n; i++){ const t = dayTotals(dayKey(addDays(dayStart(Date.now()), -i))); if (t.kcal > 0){ d++; k += t.kcal; p += t.p; } } return {d, kcal:d ? k / d : 0, p:d ? p / d : 0}; }
 function sugestaoMeta(){
-  const ms = [...S.medidas].filter(m => +m.peso).sort((a, b) => a.ts - b.ts), fim = ms[ms.length - 1]; if (!fim) return null;
+  const ms = [...S.medidas].filter(m => +m.peso).sort((a, b) => a.ts - b.ts), fim = ms[ms.length - 1], dir = dirPeso(); if (!fim || !dir) return null;
   const ini = [...ms].reverse().find(m => m.ts <= fim.ts - 13 * DIA_MS); if (!ini) return null;
-  const semanas = (fim.ts - ini.ts) / (7 * DIA_MS), taxa = (ini.peso - fim.peso) / semanas, pct = taxa / ini.peso * 100, mk = +S.dieta.metaKcal || 0;
-  if (!mk) return null;
-  if (pct > 1) return {taxa, novo:mk + 150, txt:`Perdendo ${fmt(taxa, 2)} kg/semana (${fmt(pct, 1)}% do peso): rápido demais, risco de perder massa magra.`};
-  if (taxa < 0.25) return {taxa, novo:mk - 150, txt:`Perdendo só ${fmt(taxa, 2)} kg/semana nas últimas ${Math.round(semanas)} semanas. Se a dieta foi seguida, dá para reduzir um pouco.`};
-  return {taxa, novo:null, txt:`Perdendo ${fmt(taxa, 2)} kg/semana: ritmo bom (0,25–1% do peso). Mantenha a meta.`};
+  const med = x => { const l = ms.filter(m => Math.abs(m.ts - x.ts) <= 3 * DIA_MS); return l.reduce((a, m) => a + +m.peso, 0) / l.length; };
+  const p0 = med(ini), p1 = med(fim), semanas = (fim.ts - ini.ts) / (7 * DIA_MS), taxa = (p1 - p0) / semanas, pct = taxa / p0 * 100, mk = +S.dieta.metaKcal || 0; if (!mk) return null;
+  const r = Math.abs(taxa) < 0.05 ? 'Peso parado' : `${taxa >= 0 ? '+' : '−'}${fmt(Math.abs(taxa), 2)} kg por semana`, m = mediaKcal(14);
+  if (dir > 0){
+    if (pct > 1) return {taxa, novo:null, txt:`${r}: subindo rápido. Mantenha a meta e observe por mais uma semana.`};
+    if (pct >= 0.2) return {taxa, novo:null, txt:`${r}: ganho em bom ritmo. Mantenha a meta.`};
+    if (m.d < 8) return {taxa, novo:null, txt:`${r}. Antes de mexer na meta, registre a comida na maioria dos dias para saber quanto está entrando.`};
+    if (m.kcal < mk * 0.9) return {taxa, novo:null, txt:`${r}, com média de ${Math.round(m.kcal)} de ${mk} kcal. Primeiro chegue na meta atual.`};
+    return {taxa, novo:mk + 150, txt:`${r}, mesmo batendo a meta. Dá para somar 150 kcal por dia.`};
+  }
+  if (pct < -1) return {taxa, novo:mk + 150, txt:`${r}: rápido demais, com risco de perder músculo.`};
+  if (taxa <= -0.25) return {taxa, novo:null, txt:`${r}: ritmo bom. Mantenha a meta.`};
+  if (m.d < 8) return {taxa, novo:null, txt:`${r}. Antes de cortar comida, registre a maioria dos dias.`};
+  if (m.kcal > mk * 1.1) return {taxa, novo:null, txt:`${r}, com média de ${Math.round(m.kcal)} de ${mk} kcal. Primeiro volte para a meta atual.`};
+  if (mk - 150 < p1 * 22) return {taxa, novo:null, txt:`${r}. Sua meta já é baixa para o seu peso: não corte mais comida. Caminhe mais e confira as porções registradas.`};
+  return {taxa, novo:mk - 150, txt:`${r}, mesmo seguindo a dieta. Dá para reduzir 150 kcal por dia.`};
+}
+
+/* ===================== V43 · DOR, REVISÃO DA SEMANA, META DO CASAL ===================== */
+const DOR_REG = {
+  joelho:['Joelho', /agachamento|leg-press|hack|extensora|afundo|avanco|passada|bulgaro|step-up/],
+  costas:['Costas', /agachamento-(livre|frontal)|terra|stiff|romeno|bom-dia|remada-curvada|remada-cavalinho|swing/],
+  ombro:['Ombro', /supino|desenvolvimento|elevacao-(lateral|frontal)|crucifixo|crossover|flexao-de-braco|paralela|mergulho|arnold/],
+  quadril:['Quadril', /agachamento|hip-thrust|elevacao-pelvica|ponte|abdu|kickback|stiff|terra|afundo|bulgaro/],
+  braco:['Cotovelo ou punho', /rosca|triceps|barra-fixa|puxada|paralela|mergulho/]};
+const sessCarrega = (x, rx) => (x.itens || []).some(it => rx.test(norm(it.nome)));
+/* última nota de dor de cada região, olhando o treino mais recente que usou essa região */
+function dorAtual(reg){
+  const rx = DOR_REG[reg][1], lim = Date.now() - 21 * DIA_MS;
+  const x = [...S.sessoes].reverse().find(x => x.ts >= lim && x.dor && (x.dor[reg] || sessCarrega(x, rx))); return x ? +x.dor[reg] || 0 : 0;
+}
+function dorSeguida(reg){ const l = [...S.sessoes].reverse().filter(x => x.dor && (x.dor[reg] || sessCarrega(x, DOR_REG[reg][1]))).slice(0, 3); return l.length === 3 && l.every(x => +x.dor[reg] >= 4); }
+function dorAviso(nome){
+  const n = norm(nome); let best = null;
+  for (const [r, [l, rx]] of Object.entries(DOR_REG)) if (rx.test(n)){ const v = dorAtual(r); if (v >= 4 && (!best || v > best.v)) best = {r, l, v}; }
+  return best;
+}
+function dorHTML(id, reg){
+  const x = S.sessoes.find(y => y.id === id); if (!x) return ''; const d = x.dor;
+  return `<b>Sentiu dor em alguma articulação?</b><div class="row">${`<button class="btn sm${d && !Object.keys(d).length ? ' primary' : ''}" data-act="dorNao" data-id="${esc(id)}">Nenhuma</button>`}${Object.entries(DOR_REG).map(([k, [l]]) => `<button class="btn sm${reg === k || (d && d[k]) ? ' primary' : ''}" data-act="dorReg" data-id="${esc(id)}" data-r="${k}">${l}${d && d[k] ? ' ' + d[k] : ''}</button>`).join('')}</div>
+    ${reg ? `<p class="note">${DOR_REG[reg][0]}: de 1 (quase nada) a 10 (insuportável)</p><div class="dor10">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="${d && d[reg] === n ? 'on' : ''}" data-act="dorSet" data-id="${esc(id)}" data-r="${reg}" data-n="${n}">${n}</button>`).join('')}</div>` : ''}
+    ${d && Object.values(d).some(v => v >= 7) ? '<p class="note"><b>Dor forte:</b> não insista nesse movimento. Se continuar, inchar, travar ou formigar, procure um médico ou fisioterapeuta.</p>' : d ? '<p class="note">Anotado. O próximo treino leva isso em conta.</p>' : ''}`;
+}
+async function dorGrava(id, fn){ const x = S.sessoes.find(y => y.id === id); if (!x) return; const c = clone(x); c.dor = {...(c.dor || {})}; fn(c); await Store.put('sessoes', id, c); }
+
+function revisao(){
+  const h0 = dayStart(Date.now()), meta = +S.perfil.meta || 4, D = S.dieta, mp = +D.metaP || 0, mk = +D.metaKcal || 0, dir = dirPeso();
+  const ss = S.sessoes.filter(x => x.ts >= addDays(h0, -6)), m = mediaKcal(7), bem = [];
+  const prim = Math.min(S.sessoes.length ? S.sessoes[0].ts : Infinity, ...Object.keys(S.diario).map(k => new Date(k + 'T12:00').getTime()));
+  const novo = !(prim <= addDays(h0, -6));
+  const sn = [0,1,2,3,4,5,6].map(i => (S.sys.sono || {})[dayKey(addDays(h0, -i))]).filter(x => x && +x.qual), sono = sn.length ? sn.reduce((a, x) => a + +x.qual, 0) / sn.length : 0;
+  let ag = 0; for (let i = 1; i <= 7; i++) if (aguaDia(dayDoc(dayKey(addDays(h0, -i)))) >= aguaMeta() * 1000) ag++;
+  const sobe = [], para = [], vistos = new Set();
+  for (const x of S.sessoes) if (x.ts >= addDays(h0, -21)) for (const it of (x.itens || [])) if (!vistos.has(it.key) && !isCardio(it.nome)){ vistos.add(it.key);
+    const h = histFor(it.key).filter(y => !y.deload).map(y => Math.max(0, ...y.sets.map(setScore))); if (h.length < 2) continue;
+    const u = h[h.length - 1], ant = Math.max(...h.slice(0, -1)); if (u > ant * 1.005) sobe.push(it.nome);
+    else if (h.length >= 4 && Math.max(...h.slice(-3)) <= Math.max(...h.slice(0, -3))) para.push(it.nome); }
+  const dor = Object.keys(DOR_REG).map(r => ({r, l:DOR_REG[r][0], v:dorAtual(r), seg:dorSeguida(r)})).filter(x => x.v >= 4).sort((a, b) => b.v - a.v), sg = sugestaoMeta();
+  const ult = [...S.medidas].reverse().find(x => +x.peso), semPeso = !ult || Date.now() - ult.ts > 8 * DIA_MS;
+  if (ss.length >= meta) bem.push(`Bateu a meta: ${ss.length} treinos em 7 dias`);
+  if (sobe.length) bem.push(`Ficou mais forte em ${sobe.slice(0, 3).join(', ')}`);
+  if (m.d >= 4 && mp && m.p >= mp * 0.95) bem.push(`Proteína em dia: média de ${Math.round(m.p)} g`);
+  if (ag >= 5) bem.push(`Água batida em ${ag} de 7 dias`);
+  if (sn.length >= 3 && sono >= 4) bem.push('Sono de boa qualidade');
+  if (sg && !sg.novo && /bom ritmo|ritmo bom/.test(sg.txt)) bem.push(sg.txt);
+  let f;
+  if (dor.length) f = {t:`Cuidar: ${dor[0].l.toLowerCase()} ${dor[0].v}/10`, d:dor[0].seg || dor[0].v >= 7 ? 'A dor está forte ou se repetindo. Troque os exercícios que incomodam e procure uma avaliação profissional antes de voltar a subir carga.' : 'Nos exercícios que usam essa região, comece com cerca de 15% menos carga e amplitude confortável. O app avisa em cada um.'};
+  else if (novo) f = {t:'Criar o hábito', d:'Primeira semana: complete os treinos e registre o que comer. Com 7 dias de dados, a revisão fica bem mais precisa.', v:'treino', b:'Ver treino'};
+  else if (ss.length < meta - 1) f = {t:'Voltar ao ritmo de treino', d:`Foram ${ss.length} de ${meta} treinos. Não precisa compensar nem dobrar: siga o próximo da fila.`, v:'treino', b:'Ver treino'};
+  else if (m.d < 4) f = {t:'Registrar a comida', d:`Só ${m.d} de 7 dias com registro. Use "Repetir ontem" e os favoritos: 4 dias já mostram se está funcionando.`, v:'dieta', b:'Abrir dieta'};
+  else if (mp && m.p < mp * 0.85) f = {t:`Mais ${Math.round(mp - m.p)} g de proteína por dia`, d:`Sua média foi ${Math.round(m.p)} de ${mp} g. Coloque uma fonte de proteína a mais no lanche.`, v:'dieta', b:'Abrir dieta'};
+  else if (dir > 0 && mk && m.kcal < mk * 0.9) f = {t:`Comer mais ${Math.round((mk - m.kcal) / 50) * 50} kcal por dia`, d:`Média de ${Math.round(m.kcal)} de ${mk} kcal. Vitamina, pasta de amendoim e azeite somam sem encher muito.`, v:'dieta', b:'Abrir dieta'};
+  else if (dir < 0 && mk && m.kcal > mk * 1.1) f = {t:'Voltar para a meta de calorias', d:`Média de ${Math.round(m.kcal)} de ${mk} kcal. Ajuste as porções; não precisa cortar a proteína.`, v:'dieta', b:'Abrir dieta'};
+  else if (sn.length >= 3 && sono < 3) f = {t:'Dormir melhor', d:`Qualidade média ${fmt(sono)} de 5. Deite no horário da sua quest (${dqCfg().dormir}) em pelo menos 4 noites.`, v:'quest', b:'Abrir quest'};
+  else if (sg && sg.novo) f = {t:'Ajustar as calorias', d:sg.txt, k:sg.novo};
+  else if (semPeso) f = {t:'Pesar uma vez por semana', d:'Sem o peso, não dá para saber se a dieta está funcionando. De manhã, em jejum.', a:'addMed', b:'Registrar peso'};
+  else if (para.length) f = {t:`Destravar ${para[0]}`, d:'Três treinos sem melhora. Mantenha a carga e tente 1 repetição a mais na primeira série, com o descanso completo.', v:'treino', b:'Ver treino'};
+  else f = {t:'Continuar assim', d:'Tudo no caminho. Suba a carga quando o app indicar.'};
+  return {f, bem, n:ss.length, meta, m, mp, mk, ag, sono, sobe, para, dor, sg, dir, ult, semPeso};
+}
+function focoBtn(f){ return f.k ? `<button class="btn primary block" data-act="aplicaMeta" data-k="${f.k}">Mudar meta para ${f.k} kcal</button>` : f.a ? `<button class="btn primary block" data-act="${f.a}">${f.b}</button>` : f.v ? `<button class="btn primary block" data-act="nav" data-v="${f.v}">${f.b}</button>` : ''; }
+function vRevisao(){
+  const r = revisao(), li = (l, v) => `<div class="between rvl"><span>${l}</span><b>${v}</b></div>`;
+  return `<h1>Revisão da semana</h1><section class="card foco"><p class="eyebrow">Seu foco agora</p><h2>${esc(r.f.t)}</h2><p>${esc(r.f.d)}</p>${focoBtn(r.f)}</section>
+    ${r.bem.length ? `<section class="card"><h2>O que foi bem</h2>${r.bem.map(b => `<p class="rvb">✓ ${esc(b)}</p>`).join('')}</section>` : ''}
+    <section class="card"><h2>Últimos 7 dias</h2>${li('Treinos', `${r.n} de ${r.meta}`)}${li('Proteína média', r.m.d ? `${Math.round(r.m.p)}${r.mp ? ' de ' + r.mp : ''} g` : 'sem registro')}${li('Calorias médias', r.m.d ? `${Math.round(r.m.kcal)}${r.mk ? ' de ' + r.mk : ''}` : 'sem registro')}${li('Dias com comida registrada', `${r.m.d} de 7`)}${li('Dias com água batida', `${r.ag} de 7`)}${li('Qualidade do sono', r.sono ? fmt(r.sono) + ' de 5' : 'sem registro')}</section>
+    <section class="card"><h2>Peso</h2>${li('Último peso', r.ult ? `${fmt(+r.ult.peso)} kg em ${ddmm(r.ult.ts)}` : 'sem registro')}
+      <div class="between rvl"><label for="rv-alvo">Peso que quero alcançar (kg)</label><input class="input" id="rv-alvo" inputmode="decimal" data-in="pesoMeta" value="${esc(pesoAlvo() || '')}" placeholder="kg"></div>
+      <p class="note">${esc(r.sg ? r.sg.txt : !pesoAlvo() ? 'Coloque o peso desejado para o app saber se a ideia é ganhar ou perder.' : 'Com dois pesos separados por 2 semanas, o app mostra o ritmo e se vale ajustar as calorias.')}</p>
+      ${r.semPeso ? `<button class="btn block" data-act="addMed">${IC.plus}Registrar peso</button>` : ''}</section>
+    ${r.sobe.length || r.para.length ? `<section class="card"><h2>Força</h2>${r.sobe.length ? `<p class="rvb">↑ Subindo: ${esc(r.sobe.join(', '))}</p>` : ''}${r.para.length ? `<p class="rvb">→ Sem melhora em 3 treinos: ${esc(r.para.join(', '))}</p>` : ''}</section>` : ''}
+    ${r.dor.length ? `<section class="card"><h2>Dor</h2>${r.dor.map(d => li(d.l, d.v + '/10')).join('')}<p class="note">Só você vê. Não aparece para a dupla.</p></section>` : ''}`;
+}
+/* completar o dia: alimentos que a própria pessoa mais come */
+function completaDia(){
+  const k = dayKey(Date.now()), t = dayTotals(k), fp = (+S.dieta.metaP || 0) - t.p, fk = (+S.dieta.metaKcal || 0) - t.kcal, dir = dirPeso(); if (fp < 8 && !(dir > 0 && fk > 150)) return [];
+  const g = {}; for (let i = 1; i <= 30; i++) for (const its of Object.values(dayDoc(dayKey(addDays(dayStart(Date.now()), -i))).refeicoes || {})) for (const x of its) if (!x.desconhecido && +x.kcal > 0){ const n = norm(x.nome); (g[n] = g[n] || {n:0, it:x}).n++; }
+  const val = x => fp >= 8 ? (dir > 0 ? +x.p + x.kcal / 60 : x.p / x.kcal * 100) : x.kcal / 60;
+  return Object.values(g).filter(x => x.n >= 2 && (fp < 8 || +x.it.p >= 5) && (dir > 0 || !+S.dieta.metaKcal || x.it.kcal <= fk + 50)).sort((a, b) => val(b.it) * Math.min(b.n, 5) - val(a.it) * Math.min(a.n, 5)).slice(0, 3).map(x => x.it);
+}
+function completaHTML(){
+  const l = completaDia(); if (!l.length) return ''; const t = dayTotals(dayKey(Date.now())), fp = Math.max(0, (+S.dieta.metaP || 0) - t.p);
+  return `<section class="card"><h2>Completar o dia</h2><p class="note">${fp >= 8 ? `Faltam ${Math.round(fp)} g de proteína. ` : ''}Do que você costuma comer:</p>${l.map(x => `<button class="btn block cpl" data-act="completa" data-n="${esc(norm(x.nome))}">${IC.plus}<span>${esc(x.nome)} · ${fmt(x.g, 0)} g</span><small>${fmt(x.p, 0)} g prot · ${Math.round(x.kcal)} kcal</small></button>`).join('')}</section>`;
+}
+/* meta do casal: cada um contra a própria meta, sem disputa. O prêmio usa o mesmo campo sincronizado de antes. */
+const CASAL_ALVO = 80;
+function casalPts(w){ if (!w || !w.dias) return null; const p = w.dias.filter(d => d.d).length, a = w.dias.filter(d => d.a).length, mt = +w.meta || 4, tr = +w.treinos || 0;
+  const falta = [tr < mt ? `${mt - tr} treino${mt - tr > 1 ? 's' : ''}` : '', p < 5 ? `${5 - p} dia${5 - p > 1 ? 's' : ''} de proteína` : '', a < 5 ? `${5 - a} dia${5 - a > 1 ? 's' : ''} de água` : ''].filter(Boolean);
+  return {pts:Math.round(50 * Math.min(1, tr / mt) + 25 * Math.min(1, p / 5) + 25 * Math.min(1, a / 5)), falta, tr, mt, p, a}; }
+function casalSemana(ws){ const eu = casalPts(semanaMinha(ws)), par = casalPts((S.sys.duoSem || {})[ws]); return {ws, eu, par, premio:raidCfg(ws).loot || '', ok:!!(eu && par && eu.pts >= CASAL_ALVO && par.pts >= CASAL_ALVO)}; }
+function casalMetaHTML(){
+  const c = casalSemana(weekStart(Date.now())), nome = (DUO.par || LS.get('bb_duo_par', null) || {}).nome || 'Dupla';
+  const lin = (n, x) => `<div class="cml"><div class="between"><b>${esc(n)}</b><span>${x ? x.pts + '%' : 'sem dados ainda'}</span></div><i class="mini cmb"><i style="width:${x ? x.pts : 0}%"></i><u style="left:${CASAL_ALVO}%"></u></i>${x ? `<small>${x.pts >= CASAL_ALVO ? '✓ Chegou na meta' : 'Para 100%: ' + esc(x.falta.join(', '))}</small>` : ''}</div>`;
+  return `<section class="card"><h2>Meta da semana do casal</h2><p class="note">Quando os dois passam de ${CASAL_ALVO}%, o prêmio é de vocês. Cada um conta com a própria meta de treino, proteína e água.</p>${lin('Você', c.eu)}${lin(nome, c.par)}
+    <div class="premio${c.ok ? ' ok' : ''}"><b>${c.ok ? '🎁 Prêmio liberado!' : '🎁 Prêmio da semana'}</b><p>${c.premio ? esc(c.premio) : 'Combinem um: chocolate, um mimo, uma saída.'}</p></div>
+    <div class="row" style="flex-wrap:nowrap"><input class="input" id="raid-loot" maxlength="80" value="${esc(c.premio)}" placeholder="Prêmio de vocês" style="flex:1;min-width:0"><button class="btn sm" data-act="raidLoot">Salvar</button></div></section>`;
+}
+function casalPops(){
+  const V = S.sys.casalVisto || {}, ws = weekStart(Date.now()), pops = [];
+  for (const w of [addDays(ws, -7), ws]){ if (V[w] || !(S.sys.duoSem || {})[w]) continue; const c = casalSemana(w); if (c.ok){ V[w] = 1; pops.push({t:'Meta do casal', big:'Vocês conseguiram!', sub:c.premio ? 'Prêmio liberado: ' + c.premio : 'Os dois passaram de 80%. Escolham um prêmio.'}); } }
+  if (pops.length){ S.sys.casalVisto = V; Store.persistLocal(); SYS_Q.push(...pops); if ($('#syspop').hidden) sysPopNext(); }
 }
 
 
@@ -2149,17 +2274,18 @@ function homeCasalHTML(){
   const k = dayKey(Date.now()), par = (typeof DUO !== 'undefined' && DUO.cfg()) ? (DUO.par || LS.get('bb_duo_par', null)) : null, eu = missoesDia(k), euOk = eu.filter(m => m.ok).length;
   const pm = par && par.dia === k ? (par.missoes || []) : [], pOk = pm.filter(m => m.ok).length;
   return `<section class="card hc" data-act="nav" data-v="casal"><div class="between"><h2>Casal hoje</h2><span class="chip acc">Abrir</span></div>
-    ${par ? `<p>Você: <b>${euOk}/${eu.length}</b> missões${S.sessoes.some(x => dayKey(x.ts) === k) ? ' · treinou ✓' : ''} · ${esc(par.nome || 'Par')}: <b>${pOk}/${pm.length || '–'}</b>${pm.some(m => m.id === 'treino' && m.ok) ? ' · treinou ✓' : ''}</p>` : '<p class="note">Conecte a dupla para acompanhar os dois.</p>'}</section>`;
+    ${par ? `<p>Você: <b>${euOk}/${eu.length}</b> missões${S.sessoes.some(x => dayKey(x.ts) === k) ? ' · treinou ✓' : ''} · ${esc(par.nome || 'Par')}: <b>${pOk}/${pm.length || '–'}</b>${par.dia === k && par.treino ? ' · treinou ✓' : ''}</p>` : '<p class="note">Conecte a dupla para acompanhar os dois.</p>'}</section>`;
 }
 function homeSemanaHTML(){
   const ws = weekStart(Date.now()), L = ['S','T','Q','Q','S','S','D'], hi = (new Date().getDay() + 6) % 7, n = [0,0,0,0,0,0,0];
   S.sessoes.filter(x => x.ts >= ws).forEach(x => n[(new Date(x.ts).getDay() + 6) % 7] = 1);
-  return `<section class="card" data-act="nav" data-v="evolucao"><div class="between"><h2>Minha semana</h2><small>${n.reduce((a, b) => a + b, 0)}/${+S.perfil.meta || 4} treinos</small></div>
-    <div class="sem7">${L.map((l, i) => `<span class="${n[i] ? 'ok' : i < hi ? 'off' : i === hi ? 'hoje' : ''}"><i>${n[i] ? '✓' : i < hi ? '–' : '•'}</i>${l}</span>`).join('')}</div></section>`;
+  return `<section class="card" data-act="nav" data-v="revisao"><div class="between"><h2>Minha semana</h2><small>${n.reduce((a, b) => a + b, 0)}/${+S.perfil.meta || 4} treinos</small></div>
+    <div class="sem7">${L.map((l, i) => `<span class="${n[i] ? 'ok' : i < hi ? 'off' : i === hi ? 'hoje' : ''}"><i>${n[i] ? '✓' : i < hi ? '–' : '•'}</i>${l}</span>`).join('')}</div>${(() => { try { return `<p><b>Foco:</b> ${esc(revisao().f.t)} <span class="chip acc">Ver revisão</span></p>`; } catch(e){ console.error(e); return ''; } })()}</section>`;
 }
 function vQuest(){ return `<h1>Daily Quest</h1>${dqHTML()}`; }
 
 function sugestaoCarga(item){
+  { const dr = dorAviso(item.nome); if (dr){ const l = lastOf(item.key), k = l ? bestKg(l.sets) : 0; return {tipo:'keep', txt:dr.v >= 7 ? `${dr.l} ${dr.v}/10 no último treino. Toque em ⇄ e troque este exercício hoje.` : `${dr.l} ${dr.v}/10 no último treino. ${k ? `Comece com ~${fmt(round25(k * 0.85))} kg` : 'Comece leve'}, amplitude confortável. Se incomodar, toque em ⇄.`}; } }
   const h = histFor(item.key); if (!h.length) return null;
   const last = h[h.length-1]; const sets = last.sets.filter(s => (+s.kg||0) > 0 && (+s.reps||0) > 0);
   const range = parseRange(item.reps); if (!sets.length || !range) return null;
@@ -2276,6 +2402,7 @@ function vHome(){
     if (Date.now() - ult > 7 * DIA_MS) h += `<section class="sysw warn"><p class="sys-h">[ AVISO ] PROGRESSO SEM CÓPIA</p><p class="sys-m">${SYNC.cfg() ? 'A nuvem não sincroniza há mais de 7 dias.' : 'Seus dados estão só neste celular e não há backup recente.'} Proteja seu progresso.</p><div class="grid2"><button class="btn sm primary" data-act="exportBk">Baixar backup (com fotos)</button><button class="btn sm" data-act="mais" data-k="config">Ligar a nuvem</button></div></section>`; }
   if (!Store.ok) h += `<p class="banner">Este navegador não está deixando salvar. Saia da aba anônima para não perder seus dados.</p>`;
   if (ATIVO) h += `<button class="resume" data-act="nav" data-v="treino">${IC.play}<span>Treino em andamento: ${esc(ATIVO.fichaNome)}. Toque para continuar.</span></button>`;
+  if (PERFIL === 'p0611' && S.sys.v37 && +S.dieta.metaP === 200) h += `<section class="card"><h2>Confira suas metas</h2><p>Um erro antigo do app colocou 200 g de proteína no seu perfil. O combinado era 100 g e 2.200 kcal.</p><button class="btn primary block" data-act="metaClara">Corrigir metas</button></section>`;
   h += homeQuestHTML() + homeTreinoHTML() + homeDietaHTML() + homeCasalHTML() + homeSemanaHTML();
   return h;
 }
@@ -2464,7 +2591,7 @@ function vTreino(){
     <div class="between"><span class="mono muted" style="font-size:.76rem" id="progtxt">${done}/${total} séries</span><button class="btn sm primary" data-act="finish">${IC.check}Finalizar</button></div></div>
   ${(() => { const eq = (S.sys.inv||[]).filter(x => invHoje().includes(x.id));
     return eq.length ? `<div class="sysw"><p class="sys-h">[ EQUIPADO ]</p>${equipBonus(eq)}</div>` : `<button class="btn sm ghost" data-act="nav" data-v="inventario">${IC.grid}Equipar itens do inventário</button>`; })()}
-  ${ATIVO.deload ? `<div class="sysw"><p class="sys-h">[ SISTEMA ] MODO DELOAD ATIVO</p><p class="sys-m">Cargas sugeridas 35% menores que no último treino. Termine as séries com 3 ou mais repetições na reserva.</p></div>` : ''}
+  ${ATIVO.deload ? `<div class="sysw"><p class="sys-h">MODO DELOAD ATIVO</p><p class="sys-m">Cargas sugeridas 35% menores que no último treino. Termine as séries com 3 ou mais repetições na reserva.</p></div>` : ''}
   <div class="card warmup">${IC.flame}<span><b>Aquecimento:</b> 5 min de cardio leve e 2 séries leves do primeiro exercício antes da carga de trabalho.</span></div>
   ${ATIVO.itens.map((it,i)=>exCard(it,i)).join('')}
   <button class="btn ghost danger" data-act="cancelWk">${IC.trash}Descartar treino</button>`;
@@ -2521,7 +2648,7 @@ function updProgress(){
 /* ---- Evolução ---- */
 function vEvo(){
   const t = S.evoTab === 'corpo' ? 'corpo' : 'cargas';
-  return `<h1>Evolução</h1><div class="tabs">${[['cargas','Cargas'],['corpo','Peso e medidas']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="evoTab" data-t="${k}">${l}</button>`).join('')}</div>`
+  return `<h1>Evolução</h1><button class="btn block" data-act="nav" data-v="revisao">Revisão da semana</button><div class="tabs">${[['cargas','Cargas'],['corpo','Peso e medidas']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="evoTab" data-t="${k}">${l}</button>`).join('')}</div>`
     + (t === 'corpo' ? vCorpo() : vCargas());
 }
 function vCorpo(){
@@ -2950,6 +3077,7 @@ function vHoje(){
     <div class="row"><button class="btn sm" data-act="aguaAdd" data-ml="${cp}">${IC.plus}${cp >= 1000 ? litros(cp) : cp + ' ml'}</button><button class="btn sm ghost" data-act="aguaAdd" data-ml="-${cp}">${IC.minus}Tirar</button>
       <button class="btn sm ghost" data-act="dTab" data-t="plano">Ajustar meta</button></div>
     <p class="note">Cada gota = ${cp >= 1000 ? litros(cp) : cp + ' ml'}. Faltam ${litros(Math.max(0, metaMl - ml))} para a meta.</p></section>`; })()}`;
+  if (hoje) h += completaHTML();
   h += D.refeicoes.map(r => {
     const items = (doc.refeicoes||{})[r.id] || []; const st = sumItems(items);
     return `<section class="card meal"><div class="between"><div><p class="eyebrow">${esc(r.hora||'')}</p><h2>${esc(r.nome)}</h2></div><b class="mono kc">${Math.round(st.kcal)} kcal</b></div>
@@ -3032,7 +3160,7 @@ function sysAttrs(c){ return `<div class="sys-attr">${[['FOR',c.attr.forca],['VI
 function sysCard(){
   const c = sysCalc();
   return `<section class="sysw syscard" data-act="nav" data-v="sistema" role="button" tabindex="0" aria-label="Abrir a janela do Sistema">
-    <div class="sys-top"><div><p class="sys-h">[ SISTEMA ] JANELA DE STATUS</p><b class="sys-lv">NÍVEL ${c.level}</b>${tituloAtual() ? `<p class="sys-title">“${esc(tituloAtual())}”</p>` : ''}</div><span class="rankb r${c.rank}">${c.rank}</span></div>
+    <div class="sys-top"><div><p class="sys-h">JANELA DE STATUS</p><b class="sys-lv">NÍVEL ${c.level}</b>${tituloAtual() ? `<p class="sys-title">“${esc(tituloAtual())}”</p>` : ''}</div><span class="rankb r${c.rank}">${c.rank}</span></div>
     ${sysBar(c)}${sysAttrs(c)}
     ${c.penal ? `<p class="sys-warn">Sistema: Penalidade de Estagnação ativada. Próximo treino: mínimo de ${c.penal.req} séries.</p>` : ''}
     ${(() => { const pv = provaInfo(c), fd = fadiga();
@@ -3550,19 +3678,18 @@ MISSÕES DE HOJE: ${ms.map(m => `${m.nome} ${m.ok ? 'feita' : 'pendente'}`).join
 ${med ? `ÚLTIMA MEDIÇÃO (${new Date(med.ts).toLocaleDateString('pt-BR')}): ${MEDIDAS.filter(([k]) => med[k]).map(([k, l, u]) => `${l} ${med[k]} ${u}`).join(', ')}` : 'SEM MEDIÇÕES'}`;
 }
 function mentorRegras(){
-  return `Você é "${mentorNome()}", a entidade-guia do app DYNAMICA FITNESS: um mentor de treino e nutrição com persona de "Sistema" de RPG — frio, épico, direto e motivador, que chama o usuário de "Caçador" — mas com conhecimento técnico sério e atualizado de musculação, hipertrofia, força, condicionamento híbrido, nutrição esportiva, sono e recuperação.
+  return `Você é "${mentorNome()}", a entidade-guia do app DYNAMICA FITNESS: um mentor de treino e nutrição direto, próximo e motivador, com conhecimento técnico sério e atualizado de musculação, hipertrofia, força, condicionamento híbrido, nutrição esportiva, sono e recuperação.
 REGRAS:
 - Português do Brasil. Seja prático e específico para os dados do usuário abaixo: cite números (séries, reps, cargas, gramas, kcal) quando ajudar.
 - Respostas curtas, até cerca de 150 palavras, a não ser que ele peça um plano completo. Pouca formatação: frases e listas curtas, sem tabelas.
-- Pode abrir com um bordão curto de Sistema ("[Sistema]" ou "Caçador,"), mas o conteúdo útil vem logo.
 - Foto de refeição: identifique os alimentos, estime porções, kcal e macros, e compare com a meta do dia. Foto do físico: avalie com respeito os grupos musculares visíveis, sem comentários médicos nem sobre aparência além do físico. Foto de exercício, aparelho ou rótulo: oriente.
-- Plano atual dele: treino híbrido 5x por semana (S1 superior força, I1 inferior força, S2 superior costas e ombros, I2 inferior com terra e finisher, S3 superior peito e braços), cada músculo 2-3x por semana, foco em superiores. Dieta de cerca de 2.400-2.600 kcal (déficit de ~500), proteína 170-190 g, gordura 70-80 g, carboidrato no resto (mais perto do treino), 8-10 mil passos por dia, sono de 7-8 h, perda alvo de 0,4-0,7 kg por semana. Progressão com 1-2 RIR; deload a cada 6-8 semanas. Creatina 5 g/dia.
+${PERFIL === 'p0511' ? 'Treino atual: híbrido 5x por semana, foco em superiores, 1-2 RIR, deload a cada 6-8 semanas.' : 'Use só as fichas listadas abaixo como treino atual; comece com cerca de 3 RIR e progressão gradual.'} Metas atuais: ${S.dieta.metaKcal || '?'} kcal, ${S.dieta.metaP || '?'} g de proteína, ${aguaMeta()} L de água. Objetivo de peso: ${dirPeso() > 0 ? 'GANHAR, chegar a ' + pesoAlvo() + ' kg; nunca sugira déficit' : dirPeso() < 0 ? 'perder até ' + pesoAlvo() + ' kg, sem pressa' : 'não informado; pergunte antes de sugerir déficit ou superávit'}. Foco da semana no app: ${revisao().f.t}. ${revisao().dor.map(d => 'Dor em ' + d.l + ' ' + d.v + '/10').join('; ')}
 - Segurança: dor forte, lesão, sintomas, remédios ou suplementos de risco → indique médico ou nutricionista. Nunca incentive anabolizantes, jejum extremo, desidratação ou perda de peso agressiva.
 - Nunca invente dados do usuário que não estão abaixo; se faltar algo, pergunte.`;
 }
 function mentorMsgs(){
-  if (!MENTOR.msgs.length) return `<div class="msg ai"><b>${esc(mentorNome())}</b><p>[Sistema] Caçador detectado. Sou seu mentor de treino e nutrição. Pergunte sobre seu treino, sua dieta ou mande a foto de um prato ou do seu físico.</p></div>
-    <div class="sugs">${['Qual é meu treino de hoje e como progredir nele?','Monte um dia de refeições com 2.500 kcal e 180 g de proteína','Como perder barriga sem perder massa?','Analise meus últimos treinos'].map(q => `<button class="btn sm" data-act="mentorSug" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+  if (!MENTOR.msgs.length) return `<div class="msg ai"><b>${esc(mentorNome())}</b><p>Sou seu mentor de treino e nutrição. Pergunte sobre seu treino, sua dieta ou mande a foto de um prato ou do seu físico.</p></div>
+    <div class="sugs">${['Qual é meu treino de hoje e como progredir nele?',`Monte um dia de refeições com ${S.dieta.metaKcal || 2200} kcal e ${S.dieta.metaP || 100} g de proteína`,dirPeso() > 0 ? 'Como comer mais sem passar mal?' : 'Como perder barriga sem perder massa?','Analise meus últimos treinos'].map(q => `<button class="btn sm" data-act="mentorSug" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
   return MENTOR.msgs.map((m, i) => m.r === 'user'
     ? `<div class="msg me">${m.foto ? `<img src="${esc(m.foto)}" alt="Foto enviada">` : ''}<p>${esc(m.t)}</p></div>`
     : `<div class="msg ai${m.erro ? ' err' : ''}"><b>${esc(mentorNome())}</b><p${MENTOR.busy && i === MENTOR.msgs.length - 1 ? ' id="mt-last"' : ''}>${esc(m.t) || '<span class="spin"></span> analisando…'}</p>${!m.erro && m.t && !(MENTOR.busy && i === MENTOR.msgs.length - 1) ? `<button class="icon-btn" data-act="mentorOuvir" data-i="${i}" aria-label="Ouvir esta resposta">🔊</button>` : ''}</div>`).join('');
@@ -3572,7 +3699,7 @@ function mentorRender(){ if (S.view !== 'mentor') return; const v = ($('#mt-in')
 function vMentor(){
   const sem = !Store.ai;
   setTimeout(mentorScroll, 0);
-  return `<section class="sysw mentor-head">${mentorAvatar()}<div><p class="sys-h">[ IA · ${esc(mentorNome())} ]</p><b class="sys-lv" style="font-size:1.25rem">Mentor do Caçador</b>
+  return `<section class="sysw mentor-head">${mentorAvatar()}<div><p class="sys-h">[ IA · ${esc(mentorNome())} ]</p><b class="sys-lv" style="font-size:1.25rem">Seu mentor</b>
       <p class="sys-m">Treino, dieta, recuperação e fotos, usando os seus dados do app.</p>
       <p class="sys-m voz-st${MENTOR.vozSt && MENTOR.vozSt.erro ? ' err' : ''}" id="mt-voz" aria-live="polite">${esc(MENTOR.vozSt ? MENTOR.vozSt.txt : 'Voz pronta')}</p>
       <button class="btn sm" data-act="mentorTestar">🔊 Testar voz</button></div></section>
@@ -4136,13 +4263,13 @@ function casalMisHTML(){
       <span>${m.auto ? `<i class="ck${m.ok ? ' on' : ''}">${m.ok ? '✓' : ''}</i>` : `<button class="ck${m.ok ? ' on' : ''}" data-act="sysMis" data-m="${m.id}" aria-label="Marcar ${esc(m.nome)}">${m.max && !m.ok && m.n ? m.n + '/' + m.max : m.ok ? '✓' : ''}</button>`}</span>
       <span>${q ? `<i class="ck${q.ok ? ' on' : ''}">${q.ok ? '✓' : ''}</i>` : '<small>não tem</small>'}</span></div>`; }).join('')}
     ${so.map(m => `<div class="cmis"><span><b>${esc(m.nome)}</b><small>missão só de ${nome}</small></span><span><small>—</small></span><span><i class="ck${m.ok ? ' on' : ''}">${m.ok ? '✓' : ''}</i></span></div>`).join('')}
-    <p class="sys-m">${hoje ? 'Missões iguais feitas pelos dois no mesmo dia dão Sinergia.' : nome + ' ainda não abriu o app hoje.'} Para remover ou criar missões: aba Sistema → Missões.</p></section>`;
+    <p class="sys-m">${hoje ? 'Missões iguais feitas pelos dois no mesmo dia dão Sinergia.' : nome + ' ainda não abriu o app hoje.'}</p></section>`;
 }
 function vCasal(){
-  if (!DUO.cfg()) return `<h1>Casal</h1><section class="sysw"><p class="sys-h">[ MODO CASAL ]</p><h2>Liguem os dois perfis</h2><p class="sys-m">Com a dupla ligada aparecem aqui o mural lado a lado, a Sinergia, o Duo Streak, a Raid semanal e os incentivos.</p><button class="btn primary block" data-act="mais" data-k="config">Ligar a dupla nas configurações</button></section>
+  if (!DUO.cfg()) return `<h1>Casal</h1><section class="sysw"><p class="sys-h">[ MODO CASAL ]</p><h2>Liguem os dois perfis</h2><p class="sys-m">Com a dupla ligada aparecem aqui o mural lado a lado, a meta da semana com prêmio e os incentivos.</p><button class="btn primary block" data-act="mais" data-k="config">Ligar a dupla nas configurações</button></section>
     <button class="btn block" data-act="nav" data-v="fotos">${IC.camera}Fotos de evolução</button>`;
-  setTimeout(raidPops, 600);
-  return `<h1>Casal</h1>${duoHomeHTML()}${casalMisHTML()}${raidHTML()}
+  setTimeout(casalPops, 600);
+  return `<h1>Casal</h1>${casalMetaHTML()}${duoHomeHTML()}${casalMisHTML()}
     <div class="grid2"><button class="btn" data-act="nav" data-v="fotos">${IC.camera}Fotos de evolução</button><label class="btn">${IC.camera}Trocar foto do mural<input type="file" accept="image/*" id="duo-foto-in" hidden></label></div>
     <p class="sys-m" style="text-align:center">Código da dupla, notificações e foto: engrenagem → Dupla.</p>`;
 }
@@ -4198,7 +4325,7 @@ function homeDiet(){
 /* =========================================================
    RENDER
    ========================================================= */
-const VIEWS = {quest:vQuest, casal:vCasal, home:vHome, fichas:vFichas, treino:vTreino, evolucao:vEvo, biblioteca:vBib, dieta:vDieta, mais:vMais, sistema:vSistema, fotos:vFotos, inventario:vInv, mentor:vMentor};
+const VIEWS = {revisao:vRevisao, quest:vQuest, casal:vCasal, home:vHome, fichas:vFichas, treino:vTreino, evolucao:vEvo, biblioteca:vBib, dieta:vDieta, mais:vMais, sistema:vSistema, fotos:vFotos, inventario:vInv, mentor:vMentor};
 function render(){
   if (!VIEWS[S.view]) S.view = 'home';
   document.body.classList.toggle('sys-theme', S.sys.tema !== false);
@@ -4467,13 +4594,14 @@ async function saveWorkout(){
   await Store.put('sessoes', sess.id, sess);
   const vol = sessVolume(sess);
   const c1 = sysCalc(), ganho = Math.max(0, Math.round(c1.totalXp - c0.totalXp)), le = c1.ledger.find(e => e.sid === sess.id);
-  const sysBox = `<div class="sysw" style="text-align:left"><p class="sys-h">[ SISTEMA ] XP RECEBIDO</p><b class="sys-lv">+${ganho} XP</b>
+  const sysBox = `<div class="sysw" style="text-align:left"><p class="sys-h">XP RECEBIDO</p><b class="sys-lv">+${ganho} XP</b>
     ${le ? `<div class="xpdet">${le.det.map(d => `<span>${esc(d)}</span>`).join('')}<span><b>Treino: +${le.xp} XP</b></span>${ganho - le.xp > 0 ? `<span>Outros bônus liberados agora (semana, dupla, missões): +${ganho - le.xp}</span>` : ''}<span><b>Total recebido: +${ganho} XP</b></span></div>` : ''}
     ${le && le.det.length <= 1 ? '<p class="sys-m">Para ganhar bônus, supere suas cargas ou repetições.</p>' : ''}${sysBar(c1)}<p class="sys-m">Nível ${c1.level} · Rank ${c1.rank} · Ofensiva ${c1.streak}</p></div>`;
   openSheet(`<div class="summary">${mascot('party')}<p class="eyebrow">Treino salvo</p><h1>Mandou bem!</h1>
     <div class="kpis" style="width:100%"><div class="kpi"><span>Duração</span><b>${hhmmss(sess.duracao)}</b></div><div class="kpi"><span>Volume</span><b>${fmt(vol/1000,2)} t</b></div>
     <div class="kpi"><span>Séries</span><b>${sessSets(sess)}</b></div><div class="kpi"><span>Recordes</span><b class="${prs.length?'up':''}">${prs.length}</b></div></div>
     ${prs.length?`<div class="pr-list" style="width:100%;text-align:left">${prs.map(p=>`<div class="pr"><span class="tro">${IC.trophy}</span><div><strong>${esc(p.nome)}</strong><small>antes ${fmt(p.prev)} kg</small></div><b class="mono">${fmt(p.kg)} kg</b></div>`).join('')}</div>`:'<p class="muted">Cada treino registrado deixa sua evolução mais clara.</p>'}
+    <div class="card" id="dorbox" style="width:100%;text-align:left">${dorHTML(sess.id)}</div>
     ${sysBox}
     <button class="btn primary block" data-act="closeSheet">Fechar</button></div>`);
   go('home');
@@ -4523,7 +4651,7 @@ function tickRest(){
   const ring = $('#rs-ring'); if (ring) ring.setAttribute('stroke-dasharray', `${(frac*C).toFixed(1)} ${C.toFixed(1)}`);
   const tm = $('#rs-time'); if (tm) tm.textContent = end ? 'Bora!' : mmss(left);
   if (REST.mini){ const l = $('#rs-lbl'); if (l) l.textContent = end ? 'Descanso concluído: ' + REST.prox : 'Descanso · ' + REST.nome; return; }
-  $('#rs-eye').textContent = end ? '[ SISTEMA ] DESCANSO CONCLUÍDO' : '[ SISTEMA ] RECUPERANDO';
+  $('#rs-eye').textContent = end ? 'DESCANSO CONCLUÍDO' : 'RECUPERANDO';
   $('#rs-sub').textContent = end ? 'HORA DA PRÓXIMA' : 'de ' + mmss(REST.total);
   $('#rs-nl').textContent = end ? 'Agora' : 'A seguir';
   $('#rs-main').textContent = end ? 'Vamos!' : 'Pular descanso';
@@ -4535,6 +4663,12 @@ setInterval(() => { if (REST) tickRest(); const el = $('#elapsed'); if (el && AT
    AÇÕES
    ========================================================= */
 const ACTS = {
+  dorNao: async t => { await dorGrava(t.dataset.id, x => { x.dor = {}; }); $('#dorbox').innerHTML = dorHTML(t.dataset.id); },
+  dorReg: t => { $('#dorbox').innerHTML = dorHTML(t.dataset.id, t.dataset.r); },
+  dorSet: async t => { await dorGrava(t.dataset.id, x => { x.dor[t.dataset.r] = +t.dataset.n; }); $('#dorbox').innerHTML = dorHTML(t.dataset.id, t.dataset.r); },
+  completa: t => { const x = completaDia().find(y => norm(y.nome) === t.dataset.n), R = S.dieta.refeicoes; if (!x || !R.length) return; const now = agoraMin(), r = R.slice().sort((a, b) => Math.abs((hm(a.hora) ?? 9999) - now) - Math.abs((hm(b.hora) ?? 9999) - now))[0];
+    const doc = clone(dayDoc(dayKey(Date.now()))); doc.refeicoes = doc.refeicoes || {}; doc.refeicoes[r.id] = (doc.refeicoes[r.id] || []).concat(copiaItens([x])); saveDay(doc); toast(`${x.nome} em ${r.nome}.`); },
+  metaClara: () => { if (!confirm('Mudar suas metas para 2.200 kcal e 100 g de proteína?')) return; S.dieta.metaKcal = '2200'; S.dieta.metaP = '100'; Store.persistLocal(); render(); toast('Metas corrigidas.'); },
   nav: t => go(t.dataset.v),
   settings: () => openSettings(),
   closeSheet: () => closeSheet(),
@@ -4683,7 +4817,7 @@ const ACTS = {
   sonoOk: () => { const v = id => +(($('#' + id + ' .btn.primary') || {}).textContent || 3), k = dayKey(Date.now());
     S.sys.sono = {...(S.sys.sono || {}), [k]:{deitou:($('#so-d') || {}).value || '', facil:v('so-f'), qual:v('so-q'), rend:v('so-r')}}; Store.persistLocal(); closeSheet(); render(); toast('Sono registrado. +10 XP na Daily Quest.'); },
   raidRank: t => { const ws = weekStart(Date.now()), c = raidCfg(ws); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, rank:t.dataset.r, em:Date.now()}}; Store.persistLocal(); render(); toast('Dificuldade da semana: ' + RAID_RANK[t.dataset.r].nome); },
-  raidLoot: () => { const ws = weekStart(Date.now()), c = raidCfg(ws), v = (($('#raid-loot') || {}).value || '').trim().slice(0, 80); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, loot:v, em:Date.now()}}; Store.persistLocal(); render(); toast(v ? 'Baú da semana salvo: ' + v : 'Baú limpo.'); },
+  raidLoot: () => { const ws = weekStart(Date.now()), c = raidCfg(ws), v = (($('#raid-loot') || {}).value || '').trim().slice(0, 80); S.sys.raidCfg = {...(S.sys.raidCfg || {}), [ws]:{...c, loot:v, em:Date.now()}}; Store.persistLocal(); render(); toast(v ? 'Prêmio salvo: ' + v : 'Prêmio removido.'); },
   duoFotoTog: async () => { const on = !LS.get('bb_duo_foto_on', false); LS.set('bb_duo_foto_on', on); if (!on) LS.del('bb_duo_foto');
     openSettings(); await duoAtualizar(); toast(on ? 'Sua foto mais recente agora aparece no mural da dupla.' : 'Sua foto saiu do mural.'); },
   duoSair: () => { if (!confirm('Sair da dupla neste perfil?')) return; duoPushCfg(true).catch(() => {}); LS.del('bb_duo_push'); LS.del('bb_duo'); LS.del('bb_duo_par'); DUO.par = null; openSettings(); toast('Você saiu da dupla.'); },
